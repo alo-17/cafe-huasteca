@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+# Páginas privadas, transaccionales y administrativas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /cuenta/
+Disallow: /carrito/
+Disallow: /checkout/
+Disallow: /pedido/
+Disallow: /recuperar/
+Disallow: /health
+Disallow: /metrics
+Disallow: /*?q=
+
+# Cambia el dominio por el definitivo al publicar (también SITE_URL en config)
+Sitemap: https://www.cafehuasteca.mx/sitemap.xml
