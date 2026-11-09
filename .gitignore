@@ -1,0 +1,17 @@
+# Credenciales y configuración local (NUNCA al repositorio)
+.env
+config/config.local.php
+observability/metrics_token
+
+# Datos generados en ejecución
+logs/
+respaldos/
+*.sql.gz
+
+# Dependencias y sistema
+node_modules/
+vendor/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

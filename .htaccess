@@ -1,0 +1,58 @@
+# Café Huasteca · URLs amigables y protección (Apache + mod_rewrite)
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+AddType image/webp .webp
+AddType image/svg+xml .svg
+# Pasa la cabecera Authorization a PHP (token Bearer de Prometheus en /metrics)
+SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Carpetas y archivos internos: nunca se sirven por web
+RewriteRule ^(includes|config|database|logs|respaldos|tests|tools|documentacion|docs|observability|scripts|\.github)(/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known) - [F,L]
+RewriteRule \.(sql|gz|md|yml|yaml|log|lock|dist|sh|ps1|py|json|env|example)$ - [F,L,NC]
+
+# Versión estática anterior → nuevas rutas dinámicas
+RewriteCond %{REQUEST_URI} ^(.*/)index\.html$
+RewriteRule ^index\.html$ %1 [R=301,L]
+
+# Rutas
+RewriteRule ^tienda/?$                        categoria.php [L,QSA]
+RewriteRule ^tueste/(claro|medio|oscuro)/?$   categoria.php?t=$1 [L,QSA]
+RewriteRule ^cafes/([a-z0-9-]+)/?$            producto.php?slug=$1 [L,QSA]
+RewriteRule ^carrito/?$                       carrito.php [L,QSA]
+RewriteRule ^checkout/?$                      checkout.php [L,QSA]
+RewriteRule ^pedido/([A-Z0-9-]+)/?$           pedido.php?folio=$1 [L,QSA]
+RewriteRule ^seguimiento/?$                   seguimiento.php [L,QSA]
+RewriteRule ^cuenta/?$                        cuenta.php [L,QSA]
+RewriteRule ^recuperar/?$                     recuperar.php [L,QSA]
+RewriteRule ^blog/?$                          blog.php [L,QSA]
+RewriteRule ^blog/categoria/([a-z0-9-]+)/?$   blog.php?cat=$1 [L,QSA]
+RewriteRule ^blog/([a-z0-9-]+)/?$             articulo.php?slug=$1 [L,QSA]
+RewriteRule ^servicios/?$                     servicios.php [L,QSA]
+RewriteRule ^mesa-de-ayuda/?$                 ayuda.php [L,QSA]
+RewriteRule ^legal/([a-z]+)/?$                legal.php?p=$1 [L,QSA]
+RewriteRule ^admin/?$                         admin.php [L,QSA]
+RewriteRule ^sitemap\.xml$                    sitemap.php [L]
+RewriteRule ^health/?$                        health.php [L]
+RewriteRule ^metrics/?$                       metrics.php [L]
+RewriteCond %{REQUEST_URI} ^(.*/)(cafes|tueste)/?$
+RewriteRule ^(cafes|tueste)/?$                %1tienda/ [R=301,L]
+
+# Cualquier otra ruta inexistente → 404 propio (funciona en subcarpeta o en raíz)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ 404.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|svg|css|js|mp4|woff2)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml
+</IfModule>
