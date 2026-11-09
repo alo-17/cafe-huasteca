@@ -109,6 +109,12 @@ check('Confirmación del pedido visible para su dueño', $c->page("/pedido/$foli
 $guest = new Client($BASE); $guest->page('/');
 check('Otro visitante NO ve el pedido', $guest->page("/pedido/$folio/")['code'] === 404);
 check('Cuenta muestra el pedido', str_contains($c->page('/cuenta/')['body'], $folio));
+$mc = $c->page('/mis-compras/');
+check('Mis compras lista el pedido del cliente', $mc['code'] === 200 && str_contains($mc['body'], $folio) && str_contains($mc['body'], 'class="buy '));
+check('Mis compras: búsqueda sin resultados', str_contains($c->page('/mis-compras/?buscar=zzzz')['body'], 'No encontramos compras'));
+check('Mis compras: filtro de canceladas vacío', !str_contains($c->page('/mis-compras/?f=canceladas')['body'], $folio));
+check('Mis compras sin sesión → redirige a iniciar sesión', $guest->req('GET', '/mis-compras/')['code'] === 303);
+check('Detalle desde Mis compras', str_contains($c->page("/pedido/$folio/?desde=compras")['body'], 'Detalle de la compra'));
 
 echo "Privacidad de pedidos de invitados\n";
 $victima = 'victima' . bin2hex(random_bytes(3)) . '@prueba.test';
