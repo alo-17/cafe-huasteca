@@ -38,10 +38,18 @@ $defaults = [
     'MAIL_ENABLED'         => false,
     'MAIL_FROM'            => 'no-responder@localhost',
 
-    // Pasarela de pago (Mercado Pago / Stripe / Conekta). Vacío = deshabilitada
-    'PAYMENT_GATEWAY'      => '',
-    'PAYMENT_PUBLIC_KEY'   => '',
-    'PAYMENT_SECRET_KEY'   => '',
+    // Pasarelas de pago. Cada una se activa al poner sus llaves (usa primero las de PRUEBA / sandbox).
+    // Mercado Pago (Checkout Pro): Access Token de https://www.mercadopago.com.mx/developers/panel
+    'MP_ACCESS_TOKEN'      => '',
+    // PayPal (Orders v2): https://developer.paypal.com/dashboard/applications
+    'PAYPAL_CLIENT_ID'     => '',
+    'PAYPAL_SECRET'        => '',
+    'PAYPAL_MODE'          => 'sandbox',   // sandbox | live
+    // Tarjeta de crédito o débito con Stripe Checkout: https://dashboard.stripe.com/test/apikeys
+    'STRIPE_SECRET_KEY'    => '',
+    'STRIPE_WEBHOOK_SECRET'=> '',
+    // Simulador de pagos para demostraciones SIN cuentas ni cobros. Nunca funciona con APP_ENV=production.
+    'PAYMENTS_SIMULATE'    => true,
 
     // Datos para transferencia (se muestran en la confirmación). Vacío = "se envían por correo"
     'BANK_INFO'            => '',
@@ -57,4 +65,5 @@ foreach ($defaults as $k => $v) {
     $config[$k] = $env !== false ? $env : ($local[$k] ?? $v);
 }
 $config['MAIL_ENABLED'] = filter_var($config['MAIL_ENABLED'], FILTER_VALIDATE_BOOLEAN);
+$config['PAYMENTS_SIMULATE'] = filter_var($config['PAYMENTS_SIMULATE'], FILTER_VALIDATE_BOOLEAN) && $config['APP_ENV'] !== 'production';
 return $config;

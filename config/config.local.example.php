@@ -19,4 +19,12 @@ return [
     'MAIL_ENABLED'     => true,
     'MAIL_FROM'        => 'pedidos@tu-dominio.mx',
     'METRICS_TOKEN'    => 'token-largo-aleatorio',
+    // Pasarelas de pago: empieza con llaves de PRUEBA (sandbox / test). Deja vacía la que no uses.
+    'MP_ACCESS_TOKEN'       => 'TEST-0000000000000000-000000-xxxxxxxxxxxxxxxxxxxxxxxx-000000000',
+    'PAYPAL_CLIENT_ID'      => '',
+    'PAYPAL_SECRET'         => '',
+    'PAYPAL_MODE'           => 'sandbox',
+    'STRIPE_SECRET_KEY'     => 'sk_test_...',
+    'STRIPE_WEBHOOK_SECRET' => 'whsec_...',
+    'PAYMENTS_SIMULATE'     => false,
 ];

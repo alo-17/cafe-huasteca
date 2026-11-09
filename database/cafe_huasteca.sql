@@ -10,7 +10,7 @@ CREATE DATABASE IF NOT EXISTS cafe_huasteca CHARACTER SET utf8mb4 COLLATE utf8mb
 USE cafe_huasteca;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS comentarios, opiniones_sitio, pedido_detalle, pedido_historial, pedidos, presentaciones, resenas, productos,
+DROP TABLE IF EXISTS comentarios, opiniones_sitio, pagos, pedido_detalle, pedido_historial, pedidos, presentaciones, resenas, productos,
   password_resets, intentos_login, usuarios, cupones, metodos_envio, blog_posts, suscriptores,
   ticket_mensajes, ticket_historial, tickets, mejoras, metricas_rum;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -121,7 +121,10 @@ CREATE TABLE pedidos (
   envio_clave    VARCHAR(30) NOT NULL,
   envio_nombre   VARCHAR(80) NOT NULL,
   envio_costo    DECIMAL(10,2) NOT NULL DEFAULT 0,
-  metodo_pago    ENUM('transferencia','contra_entrega','pasarela') NOT NULL,
+  metodo_pago    ENUM('mercadopago','paypal','tarjeta','transferencia','contra_entrega') NOT NULL,
+  pago_proveedor VARCHAR(20) NULL,                   -- mercadopago | paypal | stripe | simulado-*
+  pago_referencia VARCHAR(100) NULL,                 -- id del pago en la pasarela
+  pagado_en      DATETIME NULL,
   subtotal       DECIMAL(10,2) NOT NULL,
   descuento      DECIMAL(10,2) NOT NULL DEFAULT 0,
   cupon_codigo   VARCHAR(30) NULL,
@@ -147,6 +150,22 @@ CREATE TABLE pedido_detalle (
   FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
   FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE SET NULL,
   FOREIGN KEY (presentacion_id) REFERENCES presentaciones(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Cada intento de pago en línea (auditoría). Nunca se guardan datos de tarjeta: solo ids de la pasarela.
+CREATE TABLE pagos (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  pedido_id   INT NOT NULL,
+  proveedor   VARCHAR(20) NOT NULL,
+  referencia  VARCHAR(100) NULL,                     -- preferencia / orden / sesión / pago en la pasarela
+  estado      VARCHAR(30) NOT NULL DEFAULT 'creado', -- creado | aprobado | pendiente | rechazado | cancelado | error
+  monto       DECIMAL(10,2) NULL,
+  moneda      CHAR(3) NOT NULL DEFAULT 'MXN',
+  detalle     VARCHAR(255) NOT NULL DEFAULT '',
+  creado      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+  INDEX (referencia)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE pedido_historial (

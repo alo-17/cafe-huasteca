@@ -7,6 +7,8 @@ Disallow: /cuenta/
 Disallow: /carrito/
 Disallow: /checkout/
 Disallow: /pedido/
+Disallow: /pago/
+Disallow: /pago-simulado/
 Disallow: /recuperar/
 Disallow: /health
 Disallow: /metrics

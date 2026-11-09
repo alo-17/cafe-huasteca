@@ -1,10 +1,11 @@
 <?php
 /**
  * Crea un pedido. Transacción con bloqueo de existencias (SELECT … FOR UPDATE) para evitar sobreventa.
- * No procesa cobros: la pasarela de pago se integra en includes/payment.php cuando haya credenciales.
+ * Los pagos en línea (Mercado Pago, PayPal, tarjeta) se crean en includes/payments.php y se pagan en la página del proveedor.
  */
 require __DIR__ . '/../includes/bootstrap.php';
 require __DIR__ . '/../includes/shop.php';
+require __DIR__ . '/../includes/payments.php';
 if (api_boot() !== 'POST') json_err('Método no permitido', 405);
 $in = input();
 $u = current_user();
@@ -28,7 +29,7 @@ if ($errs) json_err('Revisa: ' . implode(', ', $errs) . '.', 422);
 
 $pago = (string)($in['pago'] ?? '');
 if (!isset(METODOS_PAGO[$pago])) json_err('Selecciona un método de pago', 422);
-if ($pago === 'pasarela' && !cfg('PAYMENT_GATEWAY')) json_err('El pago con tarjeta aún no está disponible. Elige otro método.', 422);
+if (in_array($pago, PAGOS_EN_LINEA, true) && !isset(pay_available()[$pago])) json_err(METODOS_PAGO[$pago] . ' aún no está disponible. Elige otro método.', 422);
 $envio = (string)($in['envio'] ?? '');
 if ($pago === 'contra_entrega' && $envio !== 'recoger') json_err('El pago contra entrega solo aplica al recoger en Huejutla.', 422);
 
@@ -77,4 +78,14 @@ $lineas = implode("\n", array_map(fn($l) => "- {$l['q']} × {$l['name']} ({$l['l
 send_mail($d['correo'], "Recibimos tu pedido $folio · Café Huasteca",
     "Hola {$d['nombre']}:\n\nGracias por tu compra. Tu folio es $folio.\n\n$lineas\nEnvío: " . money2($c['envio_costo']) . "\nTotal: " . money2($c['total'])
     . "\n\nMétodo de pago: " . METODOS_PAGO[$pago] . "\nConsulta tu pedido en " . abs_url('seguimiento/') . "\n");
-json_out(['folio' => $folio, 'total' => $c['total']], 201);
+
+// Pago en línea: se crea el cobro en la pasarela y el navegador se redirige a su página segura.
+// Si la pasarela falla, el pedido queda apartado y el cliente puede reintentar desde la confirmación.
+$resp = ['folio' => $folio, 'total' => $c['total']];
+if (in_array($pago, PAGOS_EN_LINEA, true)) {
+    try { $resp['redirect'] = pay_create(order_row($folio)); }
+    catch (RuntimeException $e) { $resp['aviso_pago'] = $e->getMessage(); }
+}
+json_out($resp, 201);
+
+function order_row(string $folio): array { return q('SELECT * FROM pedidos WHERE folio = ?', [$folio])->fetch(); }

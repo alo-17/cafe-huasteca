@@ -76,7 +76,7 @@ Relaciones principales: `presentaciones.producto_id → productos`, `pedido_deta
 | CMS y blog administrable | Tabla `blog_posts` + pestaña Blog en `/admin/` | Entradas de WordPress + editor de bloques |
 | Productos, precios, inventario | `productos` + `presentaciones` | Productos variables de WooCommerce (atributo "Presentación") |
 | Carrito, cupones, envíos | `api/carrito.php`, `cupones`, `metodos_envio` | Carrito, cupones y zonas de envío de WooCommerce |
-| Checkout y pagos | `checkout.php` + `api/pedidos.php` (transferencia, contra entrega, pasarela preparada) | Checkout de WooCommerce + plugin de Mercado Pago, Stripe o Conekta |
+| Checkout y pagos | `checkout.php` + `api/pedidos.php` + `includes/payments.php`: Mercado Pago, PayPal, tarjeta (Stripe), transferencia y contra entrega | Checkout de WooCommerce + plugins oficiales de Mercado Pago, PayPal y Stripe |
 | Cuentas e historial | `cuenta.php` | "Mi cuenta" de WooCommerce |
 | SEO | Metadatos, schema y sitemap propios | Yoast SEO o Rank Math |
 | Mesa de ayuda | Módulo propio (tickets) | Plugin de helpdesk (p. ej., SupportCandy) o este módulo como plugin |
