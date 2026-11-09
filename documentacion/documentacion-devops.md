@@ -52,8 +52,8 @@ Ver `pipeline-cicd.md`.
 
 | Tipo | Comando | Qué valida | Resultado local (9/nov/2026) |
 |---|---|---|---|
-| Unitarias | `php tests/unit.php` | Utilidades, sanitización XSS, rutas, catálogos ITIL | 18/18 correctas |
-| Integración | `php tests/integration.php [URL]` | SEO, cabeceras de seguridad, CSRF, carrito, cupones, existencias, registro, checkout, privacidad de pedidos y tickets, flujo ITIL completo, panel admin, cancelación con devolución de stock y métricas | 81/81 correctas |
+| Unitarias | `php tests/unit.php` | Utilidades, sanitización XSS, rutas, catálogos ITIL, rastreador de envío | 29/29 correctas |
+| Integración | `php tests/integration.php [URL]` | SEO, cabeceras de seguridad, CSRF, carrito, cupones, existencias, registro, checkout, privacidad de pedidos y tickets, flujo ITIL completo, panel admin, cancelación con devolución de stock y métricas | 82/82 correctas |
 | SEO | `node tools/check-seo.js [URL]` | Las 33 URL del sitemap | 0 problemas |
 | Sintaxis | `php -l`, `node --check` | Todos los PHP y JS | Sin errores |
 

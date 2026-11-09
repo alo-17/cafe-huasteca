@@ -131,6 +131,7 @@ CREATE TABLE pedidos (
   total          DECIMAL(10,2) NOT NULL,
   estado         ENUM('pendiente_pago','pagado','preparando','enviado','entregado','cancelado') NOT NULL DEFAULT 'pendiente_pago',
   guia           VARCHAR(80) NULL,                   -- número de guía de paquetería
+  paqueteria     VARCHAR(30) NULL,                   -- clave de PAQUETERIAS (bootstrap.php)
   notas          VARCHAR(500) NOT NULL DEFAULT '',
   creado         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizado    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

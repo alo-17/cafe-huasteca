@@ -51,12 +51,13 @@
           const o = rows.find(x => x.id == b.dataset.ped);
           openForm('Pedido ' + o.folio, [
             ['estado', 'Estado', 'select', o.estado, { options: D.estadosPedido }],
+            ['paqueteria', 'Paquetería', 'select', o.paqueteria || '', { options: D.paqueterias }],
             ['guia', 'Número de guía de paquetería', 'text', o.guia || ''],
             ['nota', 'Nota para el historial (visible para el cliente)', 'text', ''],
           ], data => api(A('pedidos', '&id=' + o.id), { method: 'POST', body: data }),
           `<div class="notice small"><strong>${esc(o.nombre)}</strong> · ${esc(o.correo)} · ${esc(o.telefono)}<br>${esc(o.direccion)}, CP ${esc(o.cp)}, ${esc(o.ciudad)}, ${esc(o.estado_dir)}<br>
             ${esc(o.items || '')}<br>Envío: ${esc(o.envio_nombre)} (${money(o.envio_costo)}) · Pago: ${esc(D.metodosPago[o.metodo_pago])}${o.cupon_codigo ? ' · Cupón ' + esc(o.cupon_codigo) : ''}<br><strong>Total ${money(o.total)}</strong>${o.notas ? '<br>Notas: ' + esc(o.notas) : ''}</div>
-            <p class="small muted">Al cancelar, las piezas regresan al inventario. El cliente recibe un aviso por correo al cambiar el estado.</p>`);
+            <p class="small muted">Al cancelar, las piezas regresan al inventario. El cliente recibe un aviso por correo al cambiar el estado y lo ve en su rastreador (Pagado → En preparación → Enviado → Entregado).${o.envio_clave === 'recoger' ? ' <strong>Recoger en Huejutla:</strong> usa "Enviado" para indicar que el pedido está listo para recoger.' : ''}</p>`);
         });
       });
       return `<div class="toolbar"><label>Estado <select id="fEst"><option value="">Todos</option>${opts(D.estadosPedido, f.estado || '')}</select></label><span class="muted small">${rows.length} pedidos</span></div>` +
