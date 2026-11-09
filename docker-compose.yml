@@ -1,0 +1,59 @@
+# Café Huasteca · entorno completo con Docker
+#   cp .env.example .env            (y cambia las contraseñas)
+#   docker compose up -d --build    → tienda en http://localhost:8080
+#   docker compose --profile observability up -d   → Prometheus :9090, Grafana :3000
+services:
+  web:
+    build: .
+    image: cafe-huasteca:latest
+    ports: ["8080:80"]
+    restart: unless-stopped
+    environment:
+      CH_APP_ENV: ${APP_ENV:-development}
+      CH_SITE_URL: ${SITE_URL:-http://localhost:8080}
+      CH_DB_HOST: db
+      CH_DB_NAME: cafe_huasteca
+      CH_DB_USER: cafe_app
+      CH_DB_PASS: ${DB_PASS:?Define DB_PASS en .env}
+      CH_GA4_ID: ${GA4_ID:-}
+      CH_WHATSAPP: ${WHATSAPP:-}
+      CH_METRICS_TOKEN: ${METRICS_TOKEN:-}
+    depends_on:
+      db: { condition: service_healthy }
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["logs:/var/www/html/logs"]
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: cafe_huasteca
+      MARIADB_USER: cafe_app
+      MARIADB_PASSWORD: ${DB_PASS:?Define DB_PASS en .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?Define DB_ROOT_PASS en .env}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./database/cafe_huasteca.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v2.55.0
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/metrics_token:/etc/prometheus/metrics_token:ro
+    ports: ["9090:9090"]
+    depends_on: [web]
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:11.3.0
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  dbdata:
+  logs:

@@ -1,0 +1,141 @@
+# CI/CD de Café Huasteca
+#  - Pull requests y ramas feature/*: validación, pruebas y seguridad.
+#  - develop: además despliega a PRUEBAS (staging) si existe el servidor configurado.
+#  - main: además publica la imagen en GHCR y despliega a PRODUCCIÓN (con aprobación del entorno).
+name: CI-CD
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1 y 2. Validación de PHP y de sintaxis (PHP, JavaScript, SQL básico)
+  lint:
+    name: Validación de sintaxis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.2", extensions: pdo_mysql, tools: phpcs }
+      - name: php -l en todos los archivos PHP
+        run: find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
+      - name: Sintaxis de JavaScript
+        run: for f in assets/js/*.js tools/*.js; do node --check "$f"; done
+      - name: Estilo de código PHP (PSR-12, solo aviso)
+        run: phpcs --standard=PSR12 --extensions=php --ignore=vendor --report=summary includes api || true
+      - name: Lint del Dockerfile
+        uses: hadolint/hadolint-action@v3.1.0
+        with: { dockerfile: Dockerfile, failure-threshold: error }
+
+  # 3. Pruebas básicas (unitarias, sin base de datos)
+  unit:
+    name: Pruebas unitarias
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.2" }
+      - run: php tests/unit.php
+
+  # 5. Revisión de código y seguridad (Shift Left)
+  security:
+    name: Seguridad y revisión de código
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions: { contents: read, security-events: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Secretos en el repositorio (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Vulnerabilidades y configuración (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with: { scan-type: fs, scan-ref: ., severity: "HIGH,CRITICAL", exit-code: "1" }
+      - uses: github/codeql-action/init@v3
+        with: { languages: javascript }
+      - uses: github/codeql-action/analyze@v3
+
+  # 4. Pruebas de integración: levanta la app real (Apache + PHP + MariaDB) con Docker Compose
+  integration:
+    name: Pruebas de integración y SEO
+    needs: [unit]
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      DB_PASS: ci-${{ github.run_id }}
+      DB_ROOT_PASS: ci-root-${{ github.run_id }}
+      SITE_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.2", extensions: curl }
+      - name: Levantar entorno de pruebas
+        run: |
+          docker compose up -d --build --wait
+          curl -fsS http://localhost:8080/health
+      - name: Pruebas de punta a punta
+        run: php tests/integration.php http://localhost:8080
+      - name: Validación SEO del sitio
+        run: node tools/check-seo.js http://localhost:8080
+      - name: Bitácoras si algo falla
+        if: failure()
+        run: docker compose logs --tail=200
+
+  # 6. Preparación del despliegue: imagen versionada
+  build:
+    name: Construir y publicar imagen
+    needs: [integration, security]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+  # 7. Despliegue automatizado (solo si el servidor está configurado en los secretos del entorno)
+  deploy-staging:
+    name: Desplegar a pruebas
+    needs: build
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Desplegar por SSH
+        env: { HOST: "${{ secrets.DEPLOY_HOST }}", USER: "${{ secrets.DEPLOY_USER }}", KEY: "${{ secrets.DEPLOY_SSH_KEY }}", DIR: "${{ secrets.DEPLOY_PATH }}" }
+        run: |
+          if [ -z "$HOST" ]; then echo "::notice::Servidor de pruebas no configurado (DEPLOY_HOST). Despliegue omitido."; exit 0; fi
+          bash scripts/deploy.sh
+
+  deploy-production:
+    name: Desplegar a producción
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production   # configura "Required reviewers" en GitHub para aprobar cada despliegue
+    steps:
+      - uses: actions/checkout@v4
+      - name: Desplegar por SSH
+        env: { HOST: "${{ secrets.DEPLOY_HOST }}", USER: "${{ secrets.DEPLOY_USER }}", KEY: "${{ secrets.DEPLOY_SSH_KEY }}", DIR: "${{ secrets.DEPLOY_PATH }}" }
+        run: |
+          if [ -z "$HOST" ]; then echo "::notice::Servidor de producción no configurado (DEPLOY_HOST). Despliegue omitido."; exit 0; fi
+          bash scripts/deploy.sh
+      - name: Verificación posterior
+        env: { URL: "${{ vars.PUBLIC_URL }}" }
+        run: if [ -n "$URL" ]; then curl -fsS "$URL/health"; fi

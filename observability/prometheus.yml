@@ -1,0 +1,12 @@
+# Prometheus lee las métricas de la aplicación (metrics.php) cada 30 s.
+# El token se guarda en observability/metrics_token (ignorado por Git) con el mismo valor que METRICS_TOKEN en .env
+global:
+  scrape_interval: 30s
+scrape_configs:
+  - job_name: cafe-huasteca
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token
+    static_configs:
+      - targets: ["web:80"]
