@@ -30,6 +30,9 @@ class Client {
 }
 
 $u = 'test' . bin2hex(random_bytes(3)) . '@prueba.test';
+// Bitácora de PHP (solo si el sitio corre en esta misma máquina): al final no debe haber errores nuevos
+$phpLog = __DIR__ . '/../logs/php-error.log';
+$phpLog0 = is_file($phpLog) ? filesize($phpLog) : 0;
 $c = new Client($BASE);
 
 echo "Páginas públicas y SEO\n";
@@ -152,8 +155,7 @@ check('Reintentar cambiando a tarjeta genera un nuevo pago', $re['code'] === 200
 check('Otro visitante no puede pagar ni ver ese pedido', (new Client($BASE))->api('POST', 'pagar.php', ['folio' => $r2['folio']])['code'] !== 200);
 check('El simulador rechaza un token inválido', $p2->req('GET', '/pago-simulado/?folio=' . $r2['folio'] . '&t=falso', null, ['Accept: text/html'])['code'] === 404);
 $rev = $p2->req('GET', '/pago/mercadopago/?folio=' . $r2['folio'] . '&payment_id=123&status=approved', null, ['Accept: text/html']);
-check('URL de regreso falsa no marca el pedido como pagado', $rev['code'] === 404 && str_contains($p2->page('/pedido/' . $r2['folio'] . '/')['body'], 'Falta completar tu pago'));
-check('Webhook de pasarela sin configurar → 404', $c->req('POST', '/api/webhook.php?proveedor=stripe', ['type' => 'checkout.session.completed'])['code'] === 404);
+check('URL de regreso falsa no marca el pedido como pagado', $rev['code'] === 404 && str_contains($rev['body'], 'Esta taza está vacía') && str_contains($p2->page('/pedido/' . $r2['folio'] . '/')['body'], 'Falta completar tu pago'));check('Webhook de pasarela sin configurar → 404', $c->req('POST', '/api/webhook.php?proveedor=stripe', ['type' => 'checkout.session.completed'])['code'] === 404);
 
 echo "Opiniones, boletín y RUM\n";
 check('Reseña publicada', $c->api('POST', 'resenas.php', ['producto_id' => $mezcla['id'], 'calificacion' => 5, 'comentario' => 'Muy buen café de prueba'])['code'] === 201);
@@ -201,6 +203,13 @@ check('Cancelar libera el uso del cupón', $usosAntes !== null && (int)$usosDesp
 $back = array_values(array_filter($c->api('GET', 'productos.php')['json'], fn($x) => $x['slug'] === 'mezcla-huasteca'))[0];
 check('Existencias restauradas', $back['presentaciones'][0]['disponible'] === true);
 check('Métricas Prometheus', str_contains($a->req('GET', '/metrics')['body'], 'cafe_db_up 1'));
+
+if (str_contains($BASE, 'localhost') || str_contains($BASE, '127.0.0.1')) {
+    clearstatcache();
+    $nuevo = is_file($phpLog) ? (string)file_get_contents($phpLog, false, null, $phpLog0) : '';
+    preg_match_all('/PHP (Fatal error|Parse error|Warning|Notice|Deprecated):[^\n]*/', $nuevo, $m);
+    check('Sin errores ni advertencias de PHP durante las pruebas', !$m[0], implode(' | ', array_slice($m[0], 0, 3)));
+}
 
 echo "Limpieza de datos de prueba\n";
 $a->api('POST', 'auth.php?accion=salir', []);

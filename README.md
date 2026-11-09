@@ -38,7 +38,7 @@ Copia `config/config.local.example.php` como `config/config.local.php` y complet
 ## Pruebas
 ```powershell
 C:\xampp\php\php.exe tests\unit.php          # 18 pruebas
-C:\xampp\php\php.exe tests\integration.php   # 80 pruebas de punta a punta
+C:\xampp\php\php.exe tests\integration.php   # 81 pruebas de punta a punta
 node tools\check-seo.js                      # SEO de todas las URL del sitemap
 ```
 
@@ -46,7 +46,8 @@ node tools\check-seo.js                      # SEO de todas las URL del sitemap
 
 | Módulo | Documentos |
 |---|---|
-| General | [manual-tecnico](documentacion/manual-tecnico.md) · [arquitectura-del-sistema](documentacion/arquitectura-del-sistema.md) |
+| General | [manual-tecnico](documentacion/manual-tecnico.md) · [arquitectura-del-sistema](documentacion/arquitectura-del-sistema.md) · [guia-despliegue](documentacion/guia-despliegue.md) · [pasarelas-de-pago](documentacion/pasarelas-de-pago.md) |
+| Entregable 3 | [reporte-analitica-sem](documentacion/reporte-analitica-sem.md) (plantilla para llenar con datos reales) |
 | 1. Marketing digital SEO/SEM | [estrategia-seo](documentacion/estrategia-seo.md) · [campana-sem](documentacion/campana-sem.md) |
 | 2. Productividad y gestión web | [configuracion-analytics](documentacion/configuracion-analytics.md) · [search-console](documentacion/search-console.md) |
 | 3. Infraestructura y DevOps | [documentacion-devops](documentacion/documentacion-devops.md) · [pipeline-cicd](documentacion/pipeline-cicd.md) · [CONTRIBUTING](CONTRIBUTING.md) |
