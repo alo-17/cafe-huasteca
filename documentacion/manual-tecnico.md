@@ -73,6 +73,7 @@ tools/          check-seo.js, make_media.php
 | Carrito: cantidades, eliminar, subtotal, cupones, envíos, total | `/carrito/` · `api/carrito.php` |
 | Checkout con resumen y confirmación | `/checkout/` → `/pedido/<folio>/` |
 | Cuentas: registro, inicio de sesión, recuperación, perfil, historial y seguimiento | `/cuenta/`, `/recuperar/`, `/seguimiento/` |
+| Rastreador de envío: Compra confirmada → En preparación → En camino (o Listo para recoger) → Entregado, con fecha estimada en días hábiles (`ENVIO_DIAS`), aviso "Demorado", panel lateral "Detalle del envío" con fechas y notas, paquetería y guía copiable | `includes/orders.php` (`order_track`, `order_tracker`) · se muestra en `/pedido/`, `/seguimiento/` y `/cuenta/`. El administrador avanza el estado y asigna paquetería y guía en `/admin/` → Pedidos (migración `database/migraciones/2026-11-09-seguimiento-de-envio.sql`) |
 | Blog administrable | `/blog/`, `/blog/<slug>/`, `/blog/categoria/<cat>/` |
 | Catálogo de servicios y mesa de ayuda ITIL | `/servicios/`, `/mesa-de-ayuda/` |
 | Panel de administración | `/admin/` (pedidos, productos e inventario, cupones y envíos, tickets, blog, clientes, marketing, mejora continua) |
@@ -101,8 +102,8 @@ tools/          check-seo.js, make_media.php
 ## 8. Pruebas
 
 ```powershell
-C:\xampp\php\php.exe tests\unit.php              # 18 pruebas sin BD
-C:\xampp\php\php.exe tests\integration.php       # 81 pruebas de punta a punta (requiere Apache+MySQL)
+C:\xampp\php\php.exe tests\unit.php              # 29 pruebas sin BD
+C:\xampp\php\php.exe tests\integration.php       # 82 pruebas de punta a punta (requiere Apache+MySQL)
 node tools\check-seo.js                          # rastrea las 33 URL del sitemap
 ```
 

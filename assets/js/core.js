@@ -253,7 +253,27 @@
     }, 0));
   }
 
+  /* ---------- Paneles laterales (<dialog class="sheet">) y botón de copiar ---------- */
+  function initSheets() {
+    document.addEventListener('click', e => {
+      const open = e.target.closest('[data-sheet]');
+      if (open) { const d = document.getElementById(open.dataset.sheet); if (d && d.showModal) { d.showModal(); track('view_shipping', { folio: open.dataset.sheet }); } return; }
+      if (e.target.closest('dialog.sheet [data-close]')) { e.target.closest('dialog').close(); return; }
+      if (e.target.matches('dialog.sheet')) {   // clic en el fondo oscuro (fuera del contenido)
+        const r = e.target.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close();
+      }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) {
+        const txt = cp.dataset.copy;
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+          .then(() => toast('Guía copiada: ' + txt), () => toast('Tu número de guía es ' + txt));
+      }
+    });
+  }
+
   window.CH = { $, $$, api, toast, money, esc, Cart, track, gaItem, openDrawer, BASE, store };
+  initSheets();
   initNav(); initAddButtons(); initForms(); renderCart(); rum();
   $$('[data-suggest]').forEach(initSuggest);
 })();
