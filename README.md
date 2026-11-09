@@ -31,14 +31,14 @@ Copia `config/config.local.example.php` como `config/config.local.php` y complet
 | Enlace de videollamadas | `VIDEOCALL_URL` |
 | Email marketing (Brevo) | `BREVO_API_KEY`, `BREVO_LIST_ID` |
 | Servidor de correo | `MAIL_ENABLED`, `MAIL_FROM` (mientras tanto, los correos van a `logs/mail.log`) |
-| Pasarela de pago | `PAYMENT_GATEWAY` + llaves (mientras tanto, la opción de tarjeta está deshabilitada; no se procesan cobros) |
+| Pasarelas de pago: Mercado Pago, PayPal, tarjeta (Stripe) | `MP_ACCESS_TOKEN`, `PAYPAL_CLIENT_ID`/`PAYPAL_SECRET`, `STRIPE_SECRET_KEY`. Sin llaves funcionan en **modo simulado** (sin cobros). Ver [pasarelas-de-pago.md](documentacion/pasarelas-de-pago.md) |
 | Datos bancarios para transferencia | `BANK_INFO` |
 | Servidor de despliegue | Secretos `DEPLOY_*` en GitHub |
 
 ## Pruebas
 ```powershell
 C:\xampp\php\php.exe tests\unit.php          # 18 pruebas
-C:\xampp\php\php.exe tests\integration.php   # 65 pruebas de punta a punta
+C:\xampp\php\php.exe tests\integration.php   # 80 pruebas de punta a punta
 node tools\check-seo.js                      # SEO de todas las URL del sitemap
 ```
 

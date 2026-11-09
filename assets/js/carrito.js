@@ -103,7 +103,8 @@
           cp: form.cp.value, ciudad: form.ciudad.value, estado: form.estado.value, notas: form.notas.value } });
         store.set('ch_last_purchase', { folio: r.folio, total: r.total, cupon: state.cupon, items: Cart.items.map(gaItem) });
         Cart.clear(); store.set('ch_coupon', '');
-        location.href = BASE + 'pedido/' + encodeURIComponent(r.folio) + '/';
+        if (r.redirect) { btn.textContent = 'Redirigiendo al pago seguro…'; location.href = r.redirect; return; }
+        location.href = BASE + 'pedido/' + encodeURIComponent(r.folio) + '/' + (r.aviso_pago ? '?pago=error' : '');
       } catch (err) {
         m.textContent = err.message; m.className = 'form-msg err'; btn.disabled = false; btn.textContent = 'Confirmar pedido';
         if (err.data && err.data.avisos) price();

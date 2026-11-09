@@ -123,6 +123,38 @@ check('Quien compró como invitado y se registra en la misma sesión sí lo ve',
     return $f && str_contains($g->page('/cuenta/')['body'], $f);
 })());
 
+echo "Pagos en línea (modo simulado: Mercado Pago, PayPal, tarjeta)\n";
+$buy = fn(Client $cl, string $metodo) => $cl->api('POST', 'pedidos.php', ['items' => [['pid' => $pid, 'q' => 1]], 'envio' => 'recoger', 'pago' => $metodo,
+    'nombre' => 'Cliente Pagos', 'correo' => 'pagos' . bin2hex(random_bytes(2)) . '@prueba.test', 'telefono' => '7710000003', 'direccion' => 'Calle Pago 3', 'cp' => '43000', 'ciudad' => 'Huejutla', 'estado' => 'Hidalgo'])['json'];
+$sim = function (Client $cl, string $redirect, string $accion) {
+    $q = []; parse_str((string)parse_url($redirect, PHP_URL_QUERY), $q);
+    $cl->page(parse_url($redirect, PHP_URL_PATH) === null ? '' : substr($redirect, strpos($redirect, '/pago-simulado/') ?: 0));
+    $ch = curl_init($cl->base . '/pago-simulado/');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_COOKIEJAR => $cl->jar, CURLOPT_COOKIEFILE => $cl->jar,
+        CURLOPT_POSTFIELDS => http_build_query(['_csrf' => $cl->csrf, 'folio' => $q['folio'] ?? '', 't' => $q['t'] ?? '', 'accion' => $accion])]);
+    $raw = (string)curl_exec($ch); curl_close($ch);
+    return preg_match('/^Location:\s*(\S+)/mi', $raw, $m) ? $m[1] : '';
+};
+foreach (['mercadopago' => 'Mercado Pago', 'paypal' => 'PayPal', 'tarjeta' => 'Tarjeta'] as $met => $nom) {
+    $p1 = new Client($BASE); $p1->page('/');
+    $r1 = $buy($p1, $met);
+    check("$nom: el pedido redirige a la página de pago", str_contains($r1['redirect'] ?? '', '/pago-simulado/'), json_encode($r1));
+    $loc = $sim($p1, $r1['redirect'] ?? '', 'aprobar');
+    check("$nom: pago aprobado vuelve a la confirmación", str_contains($loc, '/pedido/' . ($r1['folio'] ?? 'x') . '/?pago=aprobado'), $loc);
+    $page = $p1->page('/pedido/' . ($r1['folio'] ?? 'x') . '/')['body'];
+    check("$nom: el pedido queda Pagado", str_contains($page, 'Pago recibido') && str_contains($page, 'status--pagado'));
+}
+$p2 = new Client($BASE); $p2->page('/');
+$r2 = $buy($p2, 'paypal');
+check('Pago rechazado deja el pedido apartado', str_contains($sim($p2, $r2['redirect'] ?? '', 'rechazar'), '?pago=rechazado') && str_contains($p2->page('/pedido/' . $r2['folio'] . '/')['body'], 'Falta completar tu pago'));
+$re = $p2->api('POST', 'pagar.php', ['folio' => $r2['folio'], 'metodo' => 'tarjeta']);
+check('Reintentar cambiando a tarjeta genera un nuevo pago', $re['code'] === 200 && str_contains($re['json']['redirect'] ?? '', '/pago-simulado/'));
+check('Otro visitante no puede pagar ni ver ese pedido', (new Client($BASE))->api('POST', 'pagar.php', ['folio' => $r2['folio']])['code'] !== 200);
+check('El simulador rechaza un token inválido', $p2->req('GET', '/pago-simulado/?folio=' . $r2['folio'] . '&t=falso', null, ['Accept: text/html'])['code'] === 404);
+$rev = $p2->req('GET', '/pago/mercadopago/?folio=' . $r2['folio'] . '&payment_id=123&status=approved', null, ['Accept: text/html']);
+check('URL de regreso falsa no marca el pedido como pagado', $rev['code'] === 404 && str_contains($p2->page('/pedido/' . $r2['folio'] . '/')['body'], 'Falta completar tu pago'));
+check('Webhook de pasarela sin configurar → 404', $c->req('POST', '/api/webhook.php?proveedor=stripe', ['type' => 'checkout.session.completed'])['code'] === 404);
+
 echo "Opiniones, boletín y RUM\n";
 check('Reseña publicada', $c->api('POST', 'resenas.php', ['producto_id' => $mezcla['id'], 'calificacion' => 5, 'comentario' => 'Muy buen café de prueba'])['code'] === 201);
 check('Segunda reseña del mismo usuario → 409', $c->api('POST', 'resenas.php', ['producto_id' => $mezcla['id'], 'calificacion' => 4, 'comentario' => 'Otra opinión'])['code'] === 409);

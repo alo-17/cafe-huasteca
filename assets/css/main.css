@@ -434,6 +434,16 @@ a.chip{text-decoration:none;display:inline-block}
 .radios label.disabled{opacity:.5;cursor:not-allowed}
 .radios small{display:block;color:var(--muted)}
 .radios .price{margin-left:auto;font-weight:600}
+.radios label{align-items:center}
+.radios label>span:last-child{flex:1}
+.payico{flex:none;width:48px;height:32px;border-radius:7px;display:grid;place-items:center;font:800 .78rem var(--f-title);letter-spacing:.02em;border:1px solid #ffffff22}
+.payico--mp{background:#2a8fd6;color:#fff}.payico--mp::before{content:"MP"}
+.payico--pp{background:#f5f7fa;color:#1a3d8f}.payico--pp::before{content:"PayPal";font-size:.62rem}
+.payico--card{background:linear-gradient(135deg,var(--terra),var(--gold));color:var(--bg)}.payico--card::before{content:"VISA·MC";font-size:.55rem}
+.payico--bank{background:var(--choco);color:var(--beige)}.payico--bank::before{content:"SPEI";font-size:.62rem}
+.payico--cash{background:var(--choco);color:var(--beige)}.payico--cash::before{content:"$";font-size:1rem}
+.radios label.disabled .payico{filter:grayscale(1);opacity:.6}
+.radios em.tag-demo{font-style:normal;font-size:.68rem;color:var(--gold);border-color:var(--gold)}
 .steps{display:flex;gap:.4rem;list-style:none;padding:0;margin:0 0 1.5rem;flex-wrap:wrap;font:500 .85rem var(--f-title)}
 .steps li{padding:.4rem .8rem;border-radius:999px;background:var(--deep);color:var(--muted)}
 .steps li[aria-current]{background:var(--terra);color:var(--bg)}
