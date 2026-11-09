@@ -11,7 +11,7 @@ SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
 RewriteEngine On
 
 # Carpetas y archivos internos: nunca se sirven por web
-RewriteRule ^(includes|config|database|logs|respaldos|tests|tools|documentacion|docs|observability|scripts|\.github)(/|$) - [F,L]
+RewriteRule ^(includes|config|database|logs|respaldos|dist|tests|tools|documentacion|docs|observability|scripts|\.github)(/|$) - [F,L]
 RewriteRule (^|/)\.(?!well-known) - [F,L]
 RewriteRule \.(sql|gz|md|yml|yaml|log|lock|dist|sh|ps1|py|json|env|example)$ - [F,L,NC]
 

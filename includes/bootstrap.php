@@ -5,6 +5,7 @@
  */
 declare(strict_types=1);
 
+if (defined('ROOT')) return;   // ya se cargó (evita "Cannot redeclare" si un archivo lo incluye dos veces)
 define('ROOT', dirname(__DIR__));
 $GLOBALS['CFG'] = require ROOT . '/config/config.php';
 define('APP_START', microtime(true));

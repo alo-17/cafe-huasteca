@@ -1,0 +1,7 @@
+# Finales de línea consistentes: LF en el repositorio; los scripts de shell siempre LF (se ejecutan en Linux en CI/servidor)
+* text=auto
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.webp binary
+*.mp4 binary
+*.png binary

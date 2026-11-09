@@ -102,7 +102,7 @@ tools/          check-seo.js, make_media.php
 
 ```powershell
 C:\xampp\php\php.exe tests\unit.php              # 18 pruebas sin BD
-C:\xampp\php\php.exe tests\integration.php       # 80 pruebas de punta a punta (requiere Apache+MySQL)
+C:\xampp\php\php.exe tests\integration.php       # 81 pruebas de punta a punta (requiere Apache+MySQL)
 node tools\check-seo.js                          # rastrea las 33 URL del sitemap
 ```
 

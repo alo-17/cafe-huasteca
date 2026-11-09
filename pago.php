@@ -10,7 +10,7 @@ require __DIR__ . '/includes/payments.php';
 
 $metodo = (string)($_GET['proveedor'] ?? '');
 $o = q('SELECT * FROM pedidos WHERE folio = ?', [strtoupper(clean($_GET['folio'] ?? '', 20))])->fetch();
-if (!$o || !in_array($metodo, PAGOS_EN_LINEA, true) || $o['metodo_pago'] !== $metodo) { http_response_code(404); require __DIR__ . '/404.php'; exit; }
+if (!$o || !in_array($metodo, PAGOS_EN_LINEA, true) || $o['metodo_pago'] !== $metodo) { require_once __DIR__ . '/includes/layout.php'; not_found(); }
 try { $r = pay_verify($o, $_GET); }
 catch (Throwable $e) { error_log('[PAGO] ' . $e->getMessage()); $r = ['estado' => 'error', 'mensaje' => 'No pudimos confirmar el pago todavía. Si se te cobró, lo verás reflejado en unos minutos.']; }
 // La sesión de quien compró conserva el acceso al pedido (la cookie viaja al volver de la pasarela).

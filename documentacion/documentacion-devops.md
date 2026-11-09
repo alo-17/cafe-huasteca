@@ -33,11 +33,16 @@ Variables `CH_*` (prioridad), luego `config/config.local.php` y al final los val
 - Commits convencionales en español.
 - `.gitignore` excluye `.env`, `config/config.local.php`, `logs/`, `respaldos/` y `observability/metrics_token`.
 - `.pre-commit-config.yaml` (gitleaks, hadolint) evita subir secretos.
-- **Estado actual:** Git **no está instalado** en el equipo de desarrollo, por lo que todavía no hay repositorio ni historial de commits. Al instalarlo, ejecuta:
+- **Estado actual (9/nov/2026):** repositorio local creado con Git 2.56 y el historial en ramas:
+  - `main`: 10 commits iniciales por módulo, más los merges de `develop`.
+  - `develop`: recibe las ramas `feature/*` con `merge --no-ff`.
+  - `feature/pasarelas-de-pago` y `feature/entregables-y-despliegue`: desarrollo real de funcionalidades, integradas a `develop` y luego a `main`.
+- **Falta publicarlo en GitHub** (requiere la cuenta del responsable). Crea un repositorio vacío y ejecuta:
   ```powershell
-  powershell -ExecutionPolicy Bypass -File scripts\git-init.ps1 -Remote https://github.com/USUARIO/cafe-huasteca.git
+  git remote add origin https://github.com/USUARIO/cafe-huasteca.git
+  git push -u origin main develop feature/pasarelas-de-pago feature/entregables-y-despliegue
   ```
-  El script crea `main`, `develop` y una rama `feature/` de ejemplo, hace el commit inicial y publica.
+  Con el primer push, GitHub Actions ejecuta el pipeline (`pipeline-cicd.md`).
 - En GitHub: proteger `main` y `develop`, crear los entornos `staging` y `production` (con revisores obligatorios en producción) y sus secretos `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` y `DEPLOY_PATH`, más la variable `PUBLIC_URL`.
 
 ## 5. CI/CD
@@ -48,7 +53,7 @@ Ver `pipeline-cicd.md`.
 | Tipo | Comando | Qué valida | Resultado local (9/nov/2026) |
 |---|---|---|---|
 | Unitarias | `php tests/unit.php` | Utilidades, sanitización XSS, rutas, catálogos ITIL | 18/18 correctas |
-| Integración | `php tests/integration.php [URL]` | SEO, cabeceras de seguridad, CSRF, carrito, cupones, existencias, registro, checkout, privacidad de pedidos y tickets, flujo ITIL completo, panel admin, cancelación con devolución de stock y métricas | 80/80 correctas |
+| Integración | `php tests/integration.php [URL]` | SEO, cabeceras de seguridad, CSRF, carrito, cupones, existencias, registro, checkout, privacidad de pedidos y tickets, flujo ITIL completo, panel admin, cancelación con devolución de stock y métricas | 81/81 correctas |
 | SEO | `node tools/check-seo.js [URL]` | Las 33 URL del sitemap | 0 problemas |
 | Sintaxis | `php -l`, `node --check` | Todos los PHP y JS | Sin errores |
 
