@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="t"><title id="t">Taza de espresso con crema</title>
+<defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4A3326"/><stop offset="1" stop-color="#201812"/></radialGradient>
+<radialGradient id="crema" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#D8A954"/><stop offset=".6" stop-color="#B5622E"/><stop offset="1" stop-color="#4A3326"/></radialGradient></defs>
+<rect width="420" height="420" rx="24" fill="url(#bg)"/>
+<!-- portafiltro -->
+<rect x="120" y="60" width="180" height="40" rx="10" fill="#2D221B"/><rect x="170" y="100" width="80" height="26" rx="6" fill="#9a6a45"/>
+<path d="M250 112h80" stroke="#15100D" stroke-width="14" stroke-linecap="round"/>
+<path d="M196 126v58M224 126v58" stroke="#4A3326" stroke-width="5" stroke-linecap="round"/>
+<!-- plato y taza -->
+<ellipse cx="210" cy="320" rx="120" ry="24" fill="#E8D5B9"/><ellipse cx="210" cy="316" rx="96" ry="16" fill="#F5ECDF"/>
+<path d="M140 210h140l-14 90c-2 10-10 16-20 16h-72c-10 0-18-6-20-16z" fill="#F5ECDF"/>
+<path d="M280 228c32 0 34 50 2 52" stroke="#F5ECDF" stroke-width="10" fill="none"/>
+<ellipse cx="210" cy="210" rx="70" ry="14" fill="#E8D5B9"/><ellipse cx="210" cy="212" rx="62" ry="10" fill="url(#crema)"/>
+<path d="M150 250h120" stroke="#5B9E8F" stroke-width="6"/><path d="M152 262h116" stroke="#C0607A" stroke-width="4"/>
+<g transform="translate(60 384)"><rect width="300" height="8" fill="#5B9E8F"/><rect y="8" width="300" height="6" fill="#D8A954"/></g>
+</svg>

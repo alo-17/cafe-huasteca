@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-labelledby="t"><title id="t">Tostado artesanal de café en lotes pequeños</title>
+<defs><radialGradient id="bg" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#4A3326"/><stop offset="1" stop-color="#15100D"/></radialGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a45"/><stop offset="1" stop-color="#2D221B"/></linearGradient>
+<g id="g"><ellipse rx="9" ry="6"/><path d="M-7 0c4-3 10 3 14 0" stroke="#15100D" stroke-width="1.4" fill="none"/></g></defs>
+<rect width="360" height="240" fill="url(#bg)"/>
+<!-- tambor -->
+<rect x="70" y="60" width="160" height="110" rx="20" fill="url(#metal)"/>
+<circle cx="150" cy="115" r="42" fill="#201812" stroke="#D8A954" stroke-width="4"/>
+<circle cx="150" cy="115" r="30" fill="none" stroke="#D68E55" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="135" y="30" width="30" height="34" rx="4" fill="#2D221B"/><path d="M128 30h44l-8-14h-28z" fill="#C47A45"/>
+<!-- fuego -->
+<g transform="translate(150 190)"><path d="M-30 0c0-18 14-20 12-36 12 10 16 22 10 36z" fill="#D68E55"/><path d="M-6 0c0-20 18-26 14-44 16 14 18 32 10 44z" fill="#D8A954"/><path d="M18 0c0-14 10-16 8-28 10 8 12 18 6 28z" fill="#C0607A"/></g>
+<rect x="60" y="200" width="180" height="8" rx="4" fill="#201812"/>
+<!-- bandeja de enfriado con granos de tres tuestes -->
+<ellipse cx="290" cy="170" rx="58" ry="20" fill="#201812" stroke="#C47A45" stroke-width="3"/>
+<g fill="#C9A26A" stroke="#201812"><use href="#g" x="262" y="166"/><use href="#g" x="276" y="174"/></g>
+<g fill="#8A4A24"><use href="#g" x="292" y="163"/><use href="#g" x="300" y="176"/></g>
+<g fill="#3B2015"><use href="#g" x="318" y="167"/><use href="#g" x="312" y="178"/></g>
+<!-- vapor -->
+<g stroke="#F5ECDF" stroke-width="3" fill="none" opacity=".4" stroke-linecap="round"><path d="M285 140c-8-10 8-16 0-28"/><path d="M302 138c-8-10 8-16 0-28"/></g>
+<rect y="226" width="360" height="14" fill="#201812"/><rect y="228" width="360" height="4" fill="#D8A954"/>
+</svg>

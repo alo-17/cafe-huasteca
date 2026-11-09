@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="t"><title id="t">Cafetera de filtro con jarra de vidrio</title>
+<defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4A3326"/><stop offset="1" stop-color="#201812"/></radialGradient></defs>
+<rect width="420" height="420" rx="24" fill="url(#bg)"/>
+<circle cx="210" cy="200" r="150" fill="none" stroke="#D6C2A6" stroke-opacity=".15" stroke-width="2" stroke-dasharray="6 10"/>
+<!-- gotero -->
+<path d="M140 110h140l-40 70h-60z" fill="#F5ECDF"/><path d="M150 110h120l-34 58h-52z" fill="#E8D5B9"/>
+<path d="M140 110h140" stroke="#C47A45" stroke-width="10" stroke-linecap="round"/>
+<path d="M168 128h84l-22 36h-40z" fill="#4A3326"/>
+<!-- gota y chorro -->
+<path d="M210 182v26" stroke="#7A4A2A" stroke-width="5" stroke-linecap="round"/>
+<!-- jarra -->
+<path d="M150 210h120l14 110c2 14-8 24-22 24H158c-14 0-24-10-22-24z" fill="#F5ECDF" fill-opacity=".18" stroke="#F5ECDF" stroke-width="4"/>
+<path d="M144 270h132l8 50c2 14-8 24-22 24H158c-14 0-24-10-22-24z" fill="#4A3326"/>
+<path d="M284 230c40 6 40 74 0 80" stroke="#F5ECDF" stroke-width="10" fill="none"/>
+<rect x="110" y="350" width="200" height="14" rx="7" fill="#15100D"/>
+<g transform="translate(60 384)"><rect width="300" height="8" fill="#5B9E8F"/><rect y="8" width="300" height="6" fill="#C0607A"/></g>
+<g stroke="#F5ECDF" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"><path d="M196 92c-8-12 8-18 0-30"/><path d="M224 92c-8-12 8-18 0-30"/></g>
+</svg>

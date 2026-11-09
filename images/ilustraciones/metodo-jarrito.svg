@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="t"><title id="t">Jarrito de barro con café de olla, canela y piloncillo</title>
+<defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4A3326"/><stop offset="1" stop-color="#201812"/></radialGradient>
+<linearGradient id="barro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D68E55"/><stop offset="1" stop-color="#7A4A2C"/></linearGradient></defs>
+<rect width="420" height="420" rx="24" fill="url(#bg)"/>
+<!-- jarrito -->
+<path d="M290 180c44 4 44 74 0 78" stroke="#8E5732" stroke-width="16" fill="none"/>
+<path d="M120 160h180c4 40 8 80-4 112-14 34-46 50-86 50s-72-16-86-50c-12-32-8-72-4-112z" fill="url(#barro)"/>
+<ellipse cx="210" cy="160" rx="92" ry="20" fill="#8E5732"/><ellipse cx="210" cy="162" rx="80" ry="14" fill="#3B2015"/>
+<path d="M134 210c16 10 32 10 48 0s32-10 48 0 32 10 48 0" stroke="#F5ECDF" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g fill="#F5ECDF"><circle cx="150" cy="246" r="4"/><circle cx="180" cy="254" r="4"/><circle cx="210" cy="256" r="4"/><circle cx="240" cy="254" r="4"/><circle cx="270" cy="246" r="4"/></g>
+<g stroke="#F5ECDF" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"><path d="M188 132c-10-14 10-22 0-38"/><path d="M214 128c-10-14 10-22 0-38"/><path d="M240 132c-10-14 10-22 0-38"/></g>
+<!-- canela -->
+<g transform="translate(70 340) rotate(-12)"><rect width="110" height="16" rx="8" fill="#9a5a2c"/><path d="M6 8h98" stroke="#5E3A1F" stroke-width="2"/></g>
+<!-- piloncillo -->
+<path d="M300 330l40-14 22 28-40 16z" fill="#8A4A24"/><path d="M300 330l22 30 40-16" fill="none" stroke="#5E3A1F" stroke-width="2"/>
+<g transform="translate(40 384)"><rect width="340" height="8" fill="#C0607A"/><rect y="8" width="340" height="6" fill="#D8A954"/></g>
+</svg>

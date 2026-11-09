@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="t"><title id="t">Cafetal en las sierras de la Huasteca hidalguense al atardecer</title>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#201812"/><stop offset=".55" stop-color="#7A4A2C"/><stop offset="1" stop-color="#D68E55"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F5ECDF"/><stop offset=".5" stop-color="#D8A954"/><stop offset="1" stop-color="#D8A954" stop-opacity="0"/></radialGradient>
+<g id="arb"><circle r="22" fill="#24442a"/><circle cx="-14" cy="8" r="16" fill="#2c5233"/><circle cx="14" cy="8" r="16" fill="#1f3a24"/><circle cx="-6" cy="-6" r="3" fill="#B8322A"/><circle cx="8" cy="2" r="3" fill="#B8322A"/><circle cx="2" cy="12" r="3" fill="#C0607A"/></g>
+</defs>
+<rect width="1600" height="700" fill="url(#sky)"/>
+<circle cx="1180" cy="330" r="220" fill="url(#sun)"/>
+<path d="M0 380 L180 250 L330 340 L520 200 L720 330 L900 230 L1100 340 L1300 240 L1480 320 L1600 270 V700 H0Z" fill="#4a2a1a" opacity=".8"/>
+<path d="M0 450 C200 360 380 420 560 380 S900 300 1100 390 S1450 340 1600 380 V700 H0Z" fill="#3a2015"/>
+<path d="M0 520 C220 450 420 500 640 460 S1000 420 1220 480 S1500 450 1600 470 V700 H0Z" fill="#201812"/>
+<g opacity=".95">
+<use href="#arb" x="120" y="500"/><use href="#arb" x="210" y="485"/><use href="#arb" x="300" y="498"/><use href="#arb" x="390" y="480"/><use href="#arb" x="480" y="470"/>
+<use href="#arb" x="760" y="455"/><use href="#arb" x="850" y="448"/><use href="#arb" x="940" y="452"/><use href="#arb" x="1030" y="462"/><use href="#arb" x="1120" y="470"/>
+<use href="#arb" x="1300" y="472"/><use href="#arb" x="1390" y="462"/><use href="#arb" x="1480" y="458"/>
+</g>
+<path d="M0 590 C300 540 600 600 900 570 S1400 560 1600 580 V700 H0Z" fill="#15100D"/>
+<g transform="translate(0 640)"><rect width="1600" height="14" fill="#C0607A"/><rect y="14" width="1600" height="10" fill="#D8A954"/><rect y="24" width="1600" height="14" fill="#5B9E8F"/><rect y="38" width="1600" height="30" fill="#15100D"/></g>
+<g fill="#F5ECDF" opacity=".25"><circle cx="300" cy="120" r="2"/><circle cx="420" cy="80" r="1.5"/><circle cx="640" cy="140" r="2"/><circle cx="900" cy="90" r="1.5"/><circle cx="160" cy="60" r="1.5"/></g>
+</svg>

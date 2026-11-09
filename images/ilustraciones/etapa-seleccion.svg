@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-labelledby="t"><title id="t">Selección del grano de café</title>
+<defs><radialGradient id="bg" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#3A2C22"/><stop offset="1" stop-color="#15100D"/></radialGradient>
+<g id="cereza"><circle r="11" fill="#B8322A"/><circle cx="-3" cy="-4" r="3" fill="#E86A5E" opacity=".7"/></g>
+<g id="grano"><ellipse rx="10" ry="7" fill="#7A4A2A" stroke="#201812" stroke-width="1.5"/><path d="M-8 0c5-3 11 3 16 0" stroke="#201812" stroke-width="1.5" fill="none"/></g></defs>
+<rect width="360" height="240" fill="url(#bg)"/>
+<path d="M0 200h360v40H0z" fill="#201812"/>
+<rect y="200" width="360" height="6" fill="#5B9E8F"/><rect y="210" width="360" height="4" fill="#C0607A"/>
+<!-- rama con cerezas -->
+<path d="M30 40c60 10 110 40 150 90" stroke="#5E3A1F" stroke-width="6" fill="none" stroke-linecap="round"/>
+<g fill="#2F6B3A"><path d="M70 48c-20-20-50-10-55 5 25 8 40 6 55-5z"/><path d="M110 70c5-28 35-40 50-30-12 22-28 30-50 30z"/><path d="M140 96c-25-6-45 10-44 25 24-2 38-10 44-25z"/></g>
+<use href="#cereza" x="84" y="72"/><use href="#cereza" x="100" y="80"/><use href="#cereza" x="92" y="94"/><use href="#cereza" x="150" y="118"/><use href="#cereza" x="165" y="126"/>
+<!-- canasta / jícara -->
+<path d="M200 150h130c-6 34-30 50-65 50s-59-16-65-50z" fill="#C47A45"/>
+<ellipse cx="265" cy="150" rx="65" ry="14" fill="#8E5732"/>
+<path d="M210 168c18 8 92 8 110 0" stroke="#F5ECDF" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+<use href="#grano" x="240" y="146"/><use href="#grano" x="262" y="142" transform="rotate(20 262 142)"/><use href="#grano" x="285" y="147"/><use href="#grano" x="252" y="152"/><use href="#grano" x="275" y="153"/>
+<!-- mano -->
+<path d="M205 95c25-8 50 2 58 18l-6 10c-12-8-30-12-48-8z" fill="#D6C2A6"/><path d="M257 113c6-4 14-2 16 4l-8 6z" fill="#D6C2A6"/>
+<use href="#grano" x="270" y="100"/>
+</svg>

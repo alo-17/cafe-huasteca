@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-labelledby="t"><title id="t">Preparación de una taza de café</title>
+<defs><radialGradient id="bg" cx=".4" cy=".4" r=".9"><stop offset="0" stop-color="#3A2C22"/><stop offset="1" stop-color="#15100D"/></radialGradient>
+<pattern id="tx" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#F5ECDF"/><path d="M0 8l6-6 6 6-6 6z" fill="#C0607A"/><path d="M12 8l6-6 6 6-6 6z" fill="#5B9E8F"/></pattern></defs>
+<rect width="360" height="240" fill="url(#bg)"/>
+<rect y="180" width="360" height="60" fill="url(#tx)"/>
+<!-- taza -->
+<ellipse cx="120" cy="182" rx="70" ry="10" fill="#000" opacity=".35"/>
+<path d="M70 110h100l-10 66c-2 6-8 8-14 8H94c-6 0-12-2-14-8z" fill="#F5ECDF"/>
+<path d="M170 122c26-2 30 36 2 40" stroke="#F5ECDF" stroke-width="10" fill="none"/>
+<ellipse cx="120" cy="110" rx="50" ry="10" fill="#E8D5B9"/><ellipse cx="120" cy="111" rx="44" ry="7" fill="#4A3326"/>
+<path d="M104 110c8-5 22-5 30 0" stroke="#D6C2A6" stroke-width="2" fill="none"/>
+<g stroke="#F5ECDF" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"><path d="M105 90c-8-12 8-18 0-32"/><path d="M125 86c-8-12 8-18 0-32"/></g>
+<!-- moka / cafetera -->
+<path d="M240 70h60l-8 50h-44z" fill="#C47A45"/><path d="M248 120h44l8 56h-60z" fill="#8E5732"/>
+<path d="M236 70h68l-6-14h-56z" fill="#D68E55"/><rect x="262" y="44" width="16" height="14" rx="4" fill="#201812"/>
+<path d="M300 80c22 4 22 34 0 38" stroke="#201812" stroke-width="7" fill="none"/>
+<path d="M240 70l-12-6" stroke="#D68E55" stroke-width="6" stroke-linecap="round"/>
+<g fill="#4A3326" stroke="#201812"><ellipse cx="200" cy="170" rx="8" ry="5"/><ellipse cx="214" cy="176" rx="8" ry="5"/></g>
+</svg>
