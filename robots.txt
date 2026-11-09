@@ -4,6 +4,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 Disallow: /cuenta/
+Disallow: /mis-compras/
 Disallow: /carrito/
 Disallow: /checkout/
 Disallow: /pedido/

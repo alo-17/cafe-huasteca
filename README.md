@@ -37,8 +37,8 @@ Copia `config/config.local.example.php` como `config/config.local.php` y complet
 
 ## Pruebas
 ```powershell
-C:\xampp\php\php.exe tests\unit.php          # 29 pruebas
-C:\xampp\php\php.exe tests\integration.php   # 82 pruebas de punta a punta
+C:\xampp\php\php.exe tests\unit.php          # 28 pruebas
+C:\xampp\php\php.exe tests\integration.php   # 87 pruebas de punta a punta
 node tools\check-seo.js                      # SEO de todas las URL del sitemap
 ```
 

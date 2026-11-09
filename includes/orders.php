@@ -3,8 +3,10 @@
 function order_load(string $folio): ?array {
     $o = q('SELECT * FROM pedidos WHERE folio = ?', [$folio])->fetch();
     if (!$o) return null;
-    $o['items'] = q('SELECT d.nombre, d.presentacion, d.cantidad, d.precio_unit, p.slug, p.imagen
-                     FROM pedido_detalle d LEFT JOIN productos p ON p.id = d.producto_id WHERE d.pedido_id = ? ORDER BY d.id', [$o['id']])->fetchAll();
+    $o['items'] = q('SELECT d.nombre, d.presentacion, d.cantidad, d.precio_unit, d.producto_id, d.presentacion_id, p.slug, p.imagen,
+                            pr.precio AS precio_actual, pr.stock AS stock_actual
+                     FROM pedido_detalle d LEFT JOIN productos p ON p.id = d.producto_id LEFT JOIN presentaciones pr ON pr.id = d.presentacion_id
+                     WHERE d.pedido_id = ? ORDER BY d.id', [$o['id']])->fetchAll();
     $o['historial'] = q('SELECT estado, nota, creado FROM pedido_historial WHERE pedido_id = ? ORDER BY id', [$o['id']])->fetchAll();
     return $o;
 }
@@ -202,6 +204,63 @@ function order_tracker(array $o): string {
     </div>
     <?php endif; ?>
   </dialog>
+<?php
+    return (string)ob_get_clean();
+}
+
+/** Grupo de "Mis compras" al que pertenece un pedido */
+function order_group(string $estado): string {
+    return $estado === 'entregado' ? 'entregadas' : ($estado === 'cancelado' ? 'canceladas' : 'curso');
+}
+
+/** Tarjeta de una compra para "Mis compras" (estado, llegada estimada, mini progreso y acciones) */
+function purchase_card(array $o): string {
+    $t = order_track($o);
+    $ver = url('pedido/' . $o['folio'] . '/') . '?desde=compras';
+    $first = $o['items'][0] ?? null;
+    $nItems = array_sum(array_column($o['items'], 'cantidad'));
+    $otros = count($o['items']) - 1;
+    $st = $o['estado'] === 'cancelado' ? 'Cancelada' : ($t['cur'] === -1 ? 'Esperando pago' : $t['steps'][$t['cur']]['label']);
+    if ($t['cur'] === 0 && $t['steps'][0]['label'] === 'Compra confirmada') $st = 'Compra confirmada';
+    // Volver a comprar: solo presentaciones que siguen existiendo y con existencias, al precio de hoy
+    $rebuy = [];
+    foreach ($o['items'] as $it) {
+        if (!$it['presentacion_id'] || $it['precio_actual'] === null || (int)$it['stock_actual'] < 1) continue;
+        $rebuy[] = ['pid' => (int)$it['presentacion_id'], 'productId' => (int)$it['producto_id'], 'name' => $it['nombre'], 'label' => $it['presentacion'],
+            'price' => (float)$it['precio_actual'], 'img' => (string)$it['imagen'], 'slug' => $it['slug'], 'q' => min((int)$it['cantidad'], (int)$it['stock_actual'])];
+    }
+    ob_start(); ?>
+  <article class="buy buy--<?= e($o['estado']) ?>" data-group="<?= order_group($o['estado']) ?>">
+    <a class="buy__img" href="<?= e($ver) ?>" tabindex="-1" aria-hidden="true">
+      <?php foreach (array_slice($o['items'], 0, 2) as $it): if (!$it['imagen']) continue; ?>
+        <img src="<?= e(asset($it['imagen'])) ?>" alt="" width="88" height="88" loading="lazy">
+      <?php endforeach; ?>
+      <?php if (count($o['items']) > 2): ?><span>+<?= count($o['items']) - 2 ?></span><?php endif; ?>
+    </a>
+    <div class="buy__info">
+      <p class="buy__st"><?= e($st) ?></p>
+      <?php if ($t['eta'] && $o['estado'] !== 'cancelado'): ?>
+        <p class="buy__eta buy__eta--<?= $t['eta']['tone'] ?>"><?= e($t['eta']['tone'] === 'ok' && $t['cur'] === 3 ? 'Llegó ' . $t['eta']['text'] : $t['eta']['text']) ?></p>
+      <?php endif; ?>
+      <h3 class="buy__name"><a href="<?= e($ver) ?>"><?= e($first['nombre'] ?? 'Compra') ?></a></h3>
+      <p class="muted small"><?= e($first['presentacion'] ?? '') ?> · <?= (int)$nItems ?> <?= $nItems === 1 ? 'unidad' : 'unidades' ?><?= $otros > 0 ? ' · y ' . $otros . ($otros === 1 ? ' producto más' : ' productos más') : '' ?></p>
+      <?php if ($o['estado'] !== 'cancelado'): ?>
+        <div class="buy__prog" role="img" aria-label="Avance: <?= max(0, $t['cur'] + 1) ?> de 4 etapas">
+          <?php foreach ($t['steps'] as $i => $s): ?><span class="<?= $i <= $t['cur'] ? 'on' : '' ?>"></span><?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
+    <div class="buy__side">
+      <p class="buy__total"><strong><?= money2($o['total']) ?></strong><span class="muted small">Folio <?= e($o['folio']) ?></span></p>
+      <a class="btn btn--sm" href="<?= e($ver) ?>"><?= $t['cur'] === -1 && $o['estado'] !== 'cancelado' && in_array($o['metodo_pago'], PAGOS_EN_LINEA, true) ? 'Completar pago' : 'Ver compra' ?></a>
+      <?php if ($t['cur'] === 3 && $first && $first['slug']): ?>
+        <a class="btn btn--sm btn--ghost" href="<?= url('cafes/' . $first['slug'] . '/') ?>#opiniones">Opinar</a>
+      <?php endif; ?>
+      <?php if ($rebuy && in_array($o['estado'], ['entregado', 'cancelado', 'enviado'], true)): ?>
+        <button type="button" class="btn btn--sm btn--ghost" data-rebuy="<?= e(json_encode($rebuy, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">Volver a comprar</button>
+      <?php endif; ?>
+    </div>
+  </article>
 <?php
     return (string)ob_get_clean();
 }
