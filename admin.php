@@ -5,7 +5,7 @@ if (!current_user()) { header('Location: ' . url('cuenta/?next=admin/')); exit; 
 if (!is_admin()) { http_response_code(403); page_start(['title' => 'Acceso restringido', 'robots' => 'noindex,nofollow', 'path' => 'admin/']);
     echo '<section class="page narrow"><h1>Acceso restringido</h1><p>Esta sección es solo para administradores.</p></section>'; page_end(); exit; }
 page_start(['title' => 'Panel de administración | Café Huasteca', 'robots' => 'noindex,nofollow', 'path' => 'admin/', 'page' => 'admin',
-    'head' => '<script type="application/json" id="adminData">' . json_encode(['estadosPedido' => ESTADOS_PEDIDO, 'metodosPago' => METODOS_PAGO,
+    'head' => '<script type="application/json" id="adminData">' . json_encode(['estadosPedido' => ESTADOS_PEDIDO, 'metodosPago' => METODOS_PAGO, 'paqueterias' => ['' => '— Sin asignar —'] + PAQUETERIAS,
         'ticketEstados' => TICKET_ESTADOS, 'ticketPrioridades' => TICKET_PRIORIDADES, 'ticketCategorias' => TICKET_CATEGORIAS], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>']);
 ?>
 <section class="page admin" aria-labelledby="h1">

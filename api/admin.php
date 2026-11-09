@@ -46,6 +46,8 @@ case 'POST pedidos':
     if (!$o) json_err('Pedido no encontrado', 404);
     $nuevo = $enum($in['estado'] ?? '', array_keys(ESTADOS_PEDIDO), $o['estado']);
     $guia = clean($in['guia'] ?? $o['guia'] ?? '', 80);
+    $paq = array_key_exists('paqueteria', $in)
+        ? (is_string($in['paqueteria']) && isset(PAQUETERIAS[$in['paqueteria']]) ? $in['paqueteria'] : null) : $o['paqueteria'];
     $nota = clean($in['nota'] ?? '', 255);
     db()->beginTransaction();
     if ($nuevo === 'cancelado' && $o['estado'] !== 'cancelado') {   // devuelve existencias
@@ -55,10 +57,11 @@ case 'POST pedidos':
         }
         if ($o['cupon_codigo']) q('UPDATE cupones SET usos = GREATEST(0, usos - 1) WHERE codigo = ?', [$o['cupon_codigo']]);   // libera el uso del cupón
     }
-    q('UPDATE pedidos SET estado = ?, guia = ? WHERE id = ?', [$nuevo, $guia ?: null, $id]);
+    q('UPDATE pedidos SET estado = ?, guia = ?, paqueteria = ? WHERE id = ?', [$nuevo, $guia ?: null, $paq, $id]);
     if ($nuevo !== $o['estado'] || $nota) q('INSERT INTO pedido_historial (pedido_id, estado, nota) VALUES (?,?,?)', [$id, $nuevo, $nota ?: "Actualizado por $admin"]);
     db()->commit();
-    if ($nuevo !== $o['estado']) send_mail($o['correo'], "Tu pedido {$o['folio']}: " . ESTADOS_PEDIDO[$nuevo], "Hola {$o['nombre']}:\n\nTu pedido {$o['folio']} ahora está: " . ESTADOS_PEDIDO[$nuevo] . ($guia ? "\nGuía de paquetería: $guia" : '') . "\n\nSeguimiento: " . abs_url('seguimiento/') . "\n");
+    if ($nuevo !== $o['estado']) send_mail($o['correo'], "Tu pedido {$o['folio']}: " . ESTADOS_PEDIDO[$nuevo], "Hola {$o['nombre']}:\n\nTu pedido {$o['folio']} ahora está: " . ESTADOS_PEDIDO[$nuevo]
+        . ($paq ? "\nPaquetería: " . PAQUETERIAS[$paq] : '') . ($guia ? "\nGuía de paquetería: $guia" : '') . "\n\nSeguimiento: " . abs_url('seguimiento/') . "\n");
     json_out(['ok' => true]);
 
 // ------------------------------------------------------------------ Productos

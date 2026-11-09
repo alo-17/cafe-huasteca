@@ -161,6 +161,10 @@ const ESTADOS_PEDIDO = ['pendiente_pago' => 'Pendiente de pago', 'pagado' => 'Pa
 const METODOS_PAGO = ['mercadopago' => 'Mercado Pago', 'paypal' => 'PayPal', 'tarjeta' => 'Tarjeta de crédito o débito',
     'transferencia' => 'Transferencia bancaria', 'contra_entrega' => 'Pago contra entrega (Huejutla)'];
 const PAGOS_EN_LINEA = ['mercadopago', 'paypal', 'tarjeta'];
+const PAQUETERIAS = ['estafeta' => 'Estafeta', 'dhl' => 'DHL Express', 'fedex' => 'FedEx', 'jt' => 'J&T Express',
+    'paquetexpress' => 'Paquetexpress', '99minutos' => '99 Minutos', 'correos' => 'Correos de México', 'propia' => 'Reparto de Café Huasteca'];
+/** Días hábiles de entrega por método de envío (mín., máx.); deben coincidir con la descripción de metodos_envio. */
+const ENVIO_DIAS = ['estandar' => [3, 6], 'express' => [1, 3]];
 const TICKET_CATEGORIAS = ['pedidos' => 'Problemas con pedidos', 'pagos' => 'Problemas con pagos', 'productos' => 'Problemas con productos',
     'acceso' => 'Problemas de acceso', 'devoluciones' => 'Devoluciones', 'general' => 'Consultas generales', 'tecnico' => 'Problemas técnicos'];
 const TICKET_ESTADOS = ['abierto' => 'Abierto', 'en_proceso' => 'En proceso', 'pendiente' => 'Pendiente', 'resuelto' => 'Resuelto', 'cerrado' => 'Cerrado'];

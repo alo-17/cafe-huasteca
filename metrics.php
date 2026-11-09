@@ -14,7 +14,9 @@ header('Content-Type: text/plain; version=0.0.4; charset=utf-8');
 /** Lee las últimas N líneas sin cargar todo el archivo */
 function tail_lines(string $f, int $n = 5000): array {
     if (!is_file($f)) return [];
-    $fp = fopen($f, 'r'); $size = filesize($f); $chunk = min($size, $n * 220);
+    $size = (int)filesize($f);
+    if ($size === 0) return [];   // archivo vacío: fread() no acepta longitud 0
+    $fp = fopen($f, 'r'); $chunk = min($size, $n * 220);
     fseek($fp, -$chunk, SEEK_END); $data = fread($fp, $chunk) ?: ''; fclose($fp);
     return array_slice(array_filter(explode("\n", $data)), -$n);
 }

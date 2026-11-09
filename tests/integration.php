@@ -145,7 +145,7 @@ foreach (['mercadopago' => 'Mercado Pago', 'paypal' => 'PayPal', 'tarjeta' => 'T
     $loc = $sim($p1, $r1['redirect'] ?? '', 'aprobar');
     check("$nom: pago aprobado vuelve a la confirmación", str_contains($loc, '/pedido/' . ($r1['folio'] ?? 'x') . '/?pago=aprobado'), $loc);
     $page = $p1->page('/pedido/' . ($r1['folio'] ?? 'x') . '/')['body'];
-    check("$nom: el pedido queda Pagado", str_contains($page, 'Pago recibido') && str_contains($page, 'status--pagado'));
+    check("$nom: el pedido queda Pagado (rastreador en \"Compra confirmada\")", str_contains($page, 'Pago recibido') && preg_match('/class="is-now"[^>]*>\s*<span class="trk__dot">.*?Compra confirmada/s', $page));
 }
 $p2 = new Client($BASE); $p2->page('/');
 $r2 = $buy($p2, 'paypal');
@@ -194,8 +194,11 @@ $v = $intruso->api('GET', "tickets.php?accion=ver&folio=$tk")['json'];
 check('Cliente ve estado Resuelto y respuesta del agente', ($v['estado'] ?? '') === 'resuelto' && count(array_filter($v['mensajes'] ?? [], fn($m) => $m['autor'] === 'agente')) === 1);
 check('Cliente confirma cierre', ($intruso->api('POST', 'tickets.php?accion=cerrar', ['folio' => $tk])['json']['estado'] ?? '') === 'cerrado');
 $oid = array_values(array_filter($a->api('GET', 'admin.php?r=pedidos')['json'], fn($x) => $x['folio'] === $folio))[0]['id'] ?? 0;
-check('Admin marca pedido como enviado con guía', $a->api('POST', "admin.php?r=pedidos&id=$oid", ['estado' => 'enviado', 'guia' => 'GUIA123', 'nota' => 'Prueba'])['code'] === 200);
-check('Confirmación muestra la guía de envío',str_contains($c->page("/pedido/$folio/")['body'], 'GUIA123'));
+check('Paquetería inválida se ignora', $a->api('POST', "admin.php?r=pedidos&id=$oid", ['paqueteria' => ['x'], 'estado' => 'preparando'])['code'] === 200);
+check('Admin marca pedido como enviado con paquetería y guía', $a->api('POST', "admin.php?r=pedidos&id=$oid", ['estado' => 'enviado', 'paqueteria' => 'jt', 'guia' => 'GUIA123', 'nota' => 'Salió de Huejutla'])['code'] === 200);
+$pg = $c->page("/pedido/$folio/")['body'];
+check('Rastreador: "En camino", paquetería, guía y nota del admin', str_contains($pg, 'Tu café va en camino') && str_contains($pg, 'Enviado por J&amp;T Express')
+    && str_contains($pg, 'GUIA123') && str_contains($pg, 'Salió de Huejutla') && !str_contains($pg, 'Actualizado por'));
 $usosAntes = array_values(array_filter($a->api('GET', 'admin.php?r=cupones')['json'], fn($x) => $x['codigo'] === 'BIENVENIDA10'))[0]['usos'] ?? null;
 check('Cancelar devuelve existencias', $a->api('POST', "admin.php?r=pedidos&id=$oid", ['estado' => 'cancelado'])['code'] === 200);
 $usosDesp = array_values(array_filter($a->api('GET', 'admin.php?r=cupones')['json'], fn($x) => $x['codigo'] === 'BIENVENIDA10'))[0]['usos'] ?? null;

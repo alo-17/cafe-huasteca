@@ -17,7 +17,7 @@ lint ──► unit ──► integration ──┐
 |---|---|---|---|
 | 1-2 | `lint` | Validación de PHP y de sintaxis | `php -l` a todos los PHP, `node --check` a todos los JS, PHPCS PSR-12 (informativo) y hadolint al Dockerfile |
 | 3 | `unit` | Pruebas básicas | `php tests/unit.php` |
-| 4 | `integration` | Pruebas de integración | Levanta Apache + PHP + MariaDB con `docker compose up --wait`, verifica `/health` y ejecuta `tests/integration.php` (81 casos) y `tools/check-seo.js` |
+| 4 | `integration` | Pruebas de integración | Levanta Apache + PHP + MariaDB con `docker compose up --wait`, verifica `/health` y ejecuta `tests/integration.php` (82 casos) y `tools/check-seo.js` |
 | 5 | `security` | Revisión de código | gitleaks (secretos), Trivy (vulnerabilidades y configuración) y CodeQL (JavaScript) |
 | 6 | `build` | Preparación del despliegue | Construye la imagen y la publica en GHCR con etiqueta de rama y SHA |
 | 7 | `deploy-staging` / `deploy-production` | Despliegue automatizado | `scripts/deploy.sh` por SSH + rsync, solo si el entorno tiene `DEPLOY_HOST`; si no, termina con un aviso |
@@ -41,8 +41,8 @@ Los secretos nunca están en el repositorio. En CI, las contraseñas de la base 
 ## Estado de verificación
 El workflow **no se ha ejecutado en GitHub** porque aún no existe el repositorio. Sus pasos se verificaron localmente:
 - Sintaxis: PHP y JS sin errores.
-- Unitarias: 18/18.
-- Integración: 81/81.
+- Unitarias: 29/29.
+- Integración: 82/82.
 - SEO: 33 URL sin problemas.
 
 Docker no está instalado en el equipo, así que la construcción de la imagen y `docker compose` se validarán en la primera ejecución en GitHub Actions.
