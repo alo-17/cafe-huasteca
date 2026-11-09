@@ -100,7 +100,7 @@ function page_start(array $m): void {
           <button class="pill" id="acctBtn" aria-expanded="false" aria-controls="acctMenu"><?= e(explode(' ', $u['nombre'])[0]) ?></button>
           <div class="acct__menu" id="acctMenu" hidden>
             <a href="<?= url('cuenta/') ?>">Mi cuenta</a>
-            <a href="<?= url('cuenta/#pedidos') ?>">Mis pedidos</a>
+            <a href="<?= url('mis-compras/') ?>">Mis compras</a>
             <?php if (is_admin()): ?><a href="<?= url('admin/') ?>">Panel de administración</a><?php endif; ?>
             <button type="button" data-logout>Cerrar sesión</button>
           </div>
@@ -148,6 +148,7 @@ function page_end(array $scripts = []): void {
       <ul>
         <li><a href="<?= url('servicios/') ?>">Catálogo de servicios</a></li>
         <li><a href="<?= url('mesa-de-ayuda/') ?>">Mesa de ayuda</a></li>
+        <li><a href="<?= url('mis-compras/') ?>">Mis compras</a></li>
         <li><a href="<?= url('seguimiento/') ?>">Seguimiento de pedido</a></li>
         <li><a href="<?= url('legal/envios/') ?>">Política de envíos</a></li>
         <li><a href="<?= url('legal/devoluciones/') ?>">Política de devoluciones</a></li>

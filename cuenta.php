@@ -41,22 +41,15 @@ if (!$u): ?>
   <h1 id="h1">Hola, <?= e(explode(' ', $perfil['nombre'])[0]) ?></h1>
   <?php if (is_admin()): ?><p class="notice">Tienes permisos de administrador. <a href="<?= url('admin/') ?>">Ir al panel de administración</a>.</p><?php endif; ?>
   <div class="tabs" role="tablist">
-    <a href="#pedidos" role="tab" data-tab="pedidos">Mis pedidos (<?= count($pedidos) ?>)</a>
+    <a href="#pedidos" role="tab" data-tab="pedidos">Mis compras (<?= count($pedidos) ?>)</a>
     <a href="#tickets" role="tab" data-tab="tickets">Mis tickets (<?= count($tickets) ?>)</a>
     <a href="#perfil" role="tab" data-tab="perfil">Perfil</a>
   </div>
 
   <div id="pedidos" data-panel role="tabpanel">
-    <?php if (!$pedidos): ?><p class="empty">Aún no tienes pedidos. <a href="<?= url('tienda/') ?>">Ver cafés</a></p><?php endif; ?>
-    <div class="orders">
-      <?php foreach ($pedidos as $f): $o = order_load($f); ?>
-        <details class="order">
-          <summary><header><strong><?= e($o['folio']) ?></strong><span class="muted"><?= e(date('d/m/Y', strtotime($o['creado']))) ?></span>
-            <span class="status status--<?= e($o['estado']) ?>"><?= e(ESTADOS_PEDIDO[$o['estado']]) ?></span><strong><?= money2($o['total']) ?></strong></header></summary>
-          <?= order_view($o) ?>
-        </details>
-      <?php endforeach; ?>
-    </div>
+    <?php if (!$pedidos): ?><p class="empty">Aún no tienes compras. <a href="<?= url('tienda/') ?>">Ver cafés</a></p><?php endif; ?>
+    <?php foreach (array_slice($pedidos, 0, 3) as $f) echo purchase_card(order_load($f)); ?>
+    <?php if ($pedidos): ?><p><a class="btn btn--ghost" href="<?= url('mis-compras/') ?>">Ver todas mis compras →</a></p><?php endif; ?>
   </div>
 
   <div id="tickets" data-panel role="tabpanel" hidden>
@@ -94,4 +87,4 @@ if (!$u): ?>
   </div>
 </section>
 <?php endif;
-page_end(['cuenta']);
+page_end(['cuenta', 'compras']);
