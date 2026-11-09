@@ -6,6 +6,7 @@ observability/metrics_token
 # Datos generados en ejecución
 logs/
 respaldos/
+dist/
 *.sql.gz
 
 # Dependencias y sistema

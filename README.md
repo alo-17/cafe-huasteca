@@ -31,14 +31,14 @@ Copia `config/config.local.example.php` como `config/config.local.php` y complet
 | Enlace de videollamadas | `VIDEOCALL_URL` |
 | Email marketing (Brevo) | `BREVO_API_KEY`, `BREVO_LIST_ID` |
 | Servidor de correo | `MAIL_ENABLED`, `MAIL_FROM` (mientras tanto, los correos van a `logs/mail.log`) |
-| Pasarela de pago | `PAYMENT_GATEWAY` + llaves (mientras tanto, la opción de tarjeta está deshabilitada; no se procesan cobros) |
+| Pasarelas de pago: Mercado Pago, PayPal, tarjeta (Stripe) | `MP_ACCESS_TOKEN`, `PAYPAL_CLIENT_ID`/`PAYPAL_SECRET`, `STRIPE_SECRET_KEY`. Sin llaves funcionan en **modo simulado** (sin cobros). Ver [pasarelas-de-pago.md](documentacion/pasarelas-de-pago.md) |
 | Datos bancarios para transferencia | `BANK_INFO` |
 | Servidor de despliegue | Secretos `DEPLOY_*` en GitHub |
 
 ## Pruebas
 ```powershell
 C:\xampp\php\php.exe tests\unit.php          # 18 pruebas
-C:\xampp\php\php.exe tests\integration.php   # 65 pruebas de punta a punta
+C:\xampp\php\php.exe tests\integration.php   # 81 pruebas de punta a punta
 node tools\check-seo.js                      # SEO de todas las URL del sitemap
 ```
 
@@ -46,7 +46,8 @@ node tools\check-seo.js                      # SEO de todas las URL del sitemap
 
 | Módulo | Documentos |
 |---|---|
-| General | [manual-tecnico](documentacion/manual-tecnico.md) · [arquitectura-del-sistema](documentacion/arquitectura-del-sistema.md) |
+| General | [manual-tecnico](documentacion/manual-tecnico.md) · [arquitectura-del-sistema](documentacion/arquitectura-del-sistema.md) · [guia-despliegue](documentacion/guia-despliegue.md) · [pasarelas-de-pago](documentacion/pasarelas-de-pago.md) |
+| Entregable 3 | [reporte-analitica-sem](documentacion/reporte-analitica-sem.md) (plantilla para llenar con datos reales) |
 | 1. Marketing digital SEO/SEM | [estrategia-seo](documentacion/estrategia-seo.md) · [campana-sem](documentacion/campana-sem.md) |
 | 2. Productividad y gestión web | [configuracion-analytics](documentacion/configuracion-analytics.md) · [search-console](documentacion/search-console.md) |
 | 3. Infraestructura y DevOps | [documentacion-devops](documentacion/documentacion-devops.md) · [pipeline-cicd](documentacion/pipeline-cicd.md) · [CONTRIBUTING](CONTRIBUTING.md) |

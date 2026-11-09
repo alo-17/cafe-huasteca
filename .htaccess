@@ -11,7 +11,7 @@ SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
 RewriteEngine On
 
 # Carpetas y archivos internos: nunca se sirven por web
-RewriteRule ^(includes|config|database|logs|respaldos|tests|tools|documentacion|docs|observability|scripts|\.github)(/|$) - [F,L]
+RewriteRule ^(includes|config|database|logs|respaldos|dist|tests|tools|documentacion|docs|observability|scripts|\.github)(/|$) - [F,L]
 RewriteRule (^|/)\.(?!well-known) - [F,L]
 RewriteRule \.(sql|gz|md|yml|yaml|log|lock|dist|sh|ps1|py|json|env|example)$ - [F,L,NC]
 
@@ -27,6 +27,8 @@ RewriteRule ^carrito/?$                       carrito.php [L,QSA]
 RewriteRule ^checkout/?$                      checkout.php [L,QSA]
 RewriteRule ^pedido/([A-Z0-9-]+)/?$           pedido.php?folio=$1 [L,QSA]
 RewriteRule ^seguimiento/?$                   seguimiento.php [L,QSA]
+RewriteRule ^pago/(mercadopago|paypal|tarjeta)/?$ pago.php?proveedor=$1 [L,QSA]
+RewriteRule ^pago-simulado/?$                 pago-simulado.php [L,QSA]
 RewriteRule ^cuenta/?$                        cuenta.php [L,QSA]
 RewriteRule ^recuperar/?$                     recuperar.php [L,QSA]
 RewriteRule ^blog/?$                          blog.php [L,QSA]

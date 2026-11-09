@@ -32,7 +32,8 @@ function order_view(array $o): string {
       <?php endif; ?>
       <h2>Entrega</h2>
       <p><?= e($o['nombre']) ?> · <?= e($o['telefono']) ?><br><?= e($o['direccion']) ?>, CP <?= e($o['cp']) ?>, <?= e($o['ciudad']) ?>, <?= e($o['estado_dir']) ?><br>
-        <span class="muted"><?= e($o['envio_nombre']) ?> · Pago: <?= e(METODOS_PAGO[$o['metodo_pago']]) ?></span></p>
+        <span class="muted"><?= e($o['envio_nombre']) ?> · Pago: <?= e(METODOS_PAGO[$o['metodo_pago']] ?? $o['metodo_pago']) ?>
+        <?php if (!empty($o['pagado_en'])): ?> · pagado el <?= e(date('d/m/Y H:i', strtotime($o['pagado_en']))) ?><?= str_starts_with((string)$o['pago_proveedor'], 'simulado') ? ' (simulado)' : '' ?><?php endif; ?></span></p>
     </div>
     <aside class="panel">
       <h2>Resumen</h2>

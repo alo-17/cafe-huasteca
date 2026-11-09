@@ -5,6 +5,7 @@
  */
 declare(strict_types=1);
 
+if (defined('ROOT')) return;   // ya se cargó (evita "Cannot redeclare" si un archivo lo incluye dos veces)
 define('ROOT', dirname(__DIR__));
 $GLOBALS['CFG'] = require ROOT . '/config/config.php';
 define('APP_START', microtime(true));
@@ -157,8 +158,9 @@ function require_admin_api(): void { if (!is_admin()) json_err('Solo administrad
 // ---------- Catálogos de etiquetas ----------
 const ESTADOS_PEDIDO = ['pendiente_pago' => 'Pendiente de pago', 'pagado' => 'Pagado', 'preparando' => 'En preparación',
     'enviado' => 'Enviado', 'entregado' => 'Entregado', 'cancelado' => 'Cancelado'];
-const METODOS_PAGO = ['transferencia' => 'Transferencia bancaria', 'contra_entrega' => 'Pago contra entrega (Huejutla)',
-    'pasarela' => 'Tarjeta en línea'];
+const METODOS_PAGO = ['mercadopago' => 'Mercado Pago', 'paypal' => 'PayPal', 'tarjeta' => 'Tarjeta de crédito o débito',
+    'transferencia' => 'Transferencia bancaria', 'contra_entrega' => 'Pago contra entrega (Huejutla)'];
+const PAGOS_EN_LINEA = ['mercadopago', 'paypal', 'tarjeta'];
 const TICKET_CATEGORIAS = ['pedidos' => 'Problemas con pedidos', 'pagos' => 'Problemas con pagos', 'productos' => 'Problemas con productos',
     'acceso' => 'Problemas de acceso', 'devoluciones' => 'Devoluciones', 'general' => 'Consultas generales', 'tecnico' => 'Problemas técnicos'];
 const TICKET_ESTADOS = ['abierto' => 'Abierto', 'en_proceso' => 'En proceso', 'pendiente' => 'Pendiente', 'resuelto' => 'Resuelto', 'cerrado' => 'Cerrado'];

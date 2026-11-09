@@ -61,7 +61,8 @@
       });
       return `<div class="toolbar"><label>Estado <select id="fEst"><option value="">Todos</option>${opts(D.estadosPedido, f.estado || '')}</select></label><span class="muted small">${rows.length} pedidos</span></div>` +
         table([['Folio', r => `<strong>${esc(r.folio)}</strong>`], ['Fecha', r => fdate(r.creado)], ['Cliente', r => `${esc(r.nombre)}<br><span class="muted small">${esc(r.correo)}</span>`],
-          ['Productos', r => `<span class="small">${esc(r.items || '')}</span>`], ['Pago', r => esc(D.metodosPago[r.metodo_pago])], ['Total', r => money(r.total)],
+          ['Productos', r => `<span class="small">${esc(r.items || '')}</span>`],
+          ['Pago', r => esc(D.metodosPago[r.metodo_pago] || r.metodo_pago) + (r.pago_referencia ? `<br><span class="small muted">${esc(r.pago_proveedor)} · ${esc(r.pago_referencia)}</span>` : '')], ['Total', r => money(r.total)],
           ['Estado', r => status(r.estado, D.estadosPedido[r.estado]) + (r.guia ? `<br><span class="small muted">Guía ${esc(r.guia)}</span>` : '')], ['', r => `<button class="btn btn--sm btn--ghost" data-ped="${r.id}">Gestionar</button>`]], rows, 'No hay pedidos con ese filtro.');
     },
 
@@ -116,7 +117,7 @@
           ['Usos', r => r.usos + (r.usos_max ? ' / ' + r.usos_max : '')], ['Vigencia', r => r.vigente_hasta || 'Sin fecha'], ['Estado', r => +r.activo ? status('entregado', 'Activo') : status('cancelado', 'Inactivo')], ['', r => `<button class="btn btn--sm btn--ghost" data-cup="${r.id}">Editar</button>`]], cup) +
         `<h2 style="margin-top:2rem">Métodos de envío</h2>` +
         table([['Método', r => `<strong>${esc(r.nombre)}</strong><br><span class="small muted">${esc(r.descripcion)}</span>`], ['Costo', r => money(r.costo)], ['Gratis desde', r => r.gratis_desde !== null ? money(r.gratis_desde) : '—'], ['Estado', r => +r.activo ? 'Activo' : 'Inactivo'], ['', r => `<button class="btn btn--sm btn--ghost" data-env="${r.id}">Editar</button>`]], env) +
-        `<p class="notice small" style="margin-top:1.5rem"><strong>Pasarela de pago:</strong> se configura con PAYMENT_GATEWAY y sus llaves en config/config.local.php (ver documentacion/manual-tecnico.md). No se procesan cobros reales mientras no esté configurada.</p>`;
+        `<p class="notice small" style="margin-top:1.5rem"><strong>Pasarelas de pago (Mercado Pago, PayPal, tarjeta con Stripe):</strong> se activan con sus llaves en config/config.local.php (ver documentacion/pasarelas-de-pago.md). Sin llaves, en desarrollo funcionan en modo simulado y no cobran dinero.</p>`;
     },
 
     async tickets(f = {}) {

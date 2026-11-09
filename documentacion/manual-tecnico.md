@@ -37,7 +37,10 @@ Todo se configura en `config/config.php` (valores por defecto). Hay dos formas d
 | `VIDEOCALL_URL` | Botón "Agendar videollamada" | Enlace de Calendly, Google Meet o Zoom |
 | `BREVO_API_KEY`, `BREVO_LIST_ID` | Sincronizar suscriptores | Cuenta de Brevo |
 | `MAIL_ENABLED`, `MAIL_FROM` | Correos de pedidos, tickets y recuperación | Servidor SMTP/sendmail. Mientras sea `false`, los correos se escriben en `logs/mail.log` |
-| `PAYMENT_GATEWAY` y llaves | Pago con tarjeta | Cuenta de Mercado Pago, Stripe o Conekta. Mientras esté vacío, la opción aparece deshabilitada |
+| `MP_ACCESS_TOKEN` | Pago con Mercado Pago | Credenciales de prueba o de producción de Mercado Pago |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `PAYPAL_MODE` | Pago con PayPal | App de PayPal Developer (sandbox o live) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Pago con tarjeta de crédito o débito | Cuenta de Stripe. Ver `pasarelas-de-pago.md` |
+| `PAYMENTS_SIMULATE` | Simulador de pagos para demostraciones sin cobro | Nada (se ignora en producción) |
 | `BANK_INFO` | Datos de transferencia en la confirmación | CLABE y banco |
 | `METRICS_TOKEN` | Acceso a `/metrics` fuera de localhost | Token largo aleatorio |
 
@@ -99,7 +102,7 @@ tools/          check-seo.js, make_media.php
 
 ```powershell
 C:\xampp\php\php.exe tests\unit.php              # 18 pruebas sin BD
-C:\xampp\php\php.exe tests\integration.php       # 65 pruebas de punta a punta (requiere Apache+MySQL)
+C:\xampp\php\php.exe tests\integration.php       # 81 pruebas de punta a punta (requiere Apache+MySQL)
 node tools\check-seo.js                          # rastrea las 33 URL del sitemap
 ```
 

@@ -3,7 +3,14 @@ require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/layout.php';
 $u = current_user();
 $perfil = $u ? q('SELECT nombre, correo, telefono, direccion, cp, ciudad, estado FROM usuarios WHERE id = ?', [$u['id']])->fetch() : [];
-$gateway = (string)cfg('PAYMENT_GATEWAY');
+require __DIR__ . '/includes/payments.php';
+$online = pay_available();   // ['mercadopago' => 'real'|'simulado', ...]
+$pagos = [
+    'mercadopago' => ['Mercado Pago', 'Paga con tu cuenta de Mercado Pago, tarjeta, OXXO o transferencia SPEI en la página segura de Mercado Pago.', 'mp'],
+    'paypal'      => ['PayPal', 'Paga con tu cuenta PayPal o con tarjeta a través de PayPal.', 'pp'],
+    'tarjeta'     => ['Tarjeta de crédito o débito', 'Visa, Mastercard o American Express en la página segura de Stripe. Tus datos de tarjeta nunca pasan por nuestro sitio.', 'card'],
+];
+$first = array_key_first($online) ?? 'transferencia';
 $estados = ['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Ciudad de México','Coahuila','Colima','Durango','Estado de México','Guanajuato','Guerrero','Hidalgo','Jalisco','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas'];
 $v = fn($k, $d = '') => e($perfil[$k] ?? $d);
 page_start(['title' => 'Finalizar compra | Café Huasteca', 'description' => 'Datos de envío y método de pago.', 'path' => 'checkout/', 'robots' => 'noindex,nofollow', 'page' => 'checkout']);
@@ -40,12 +47,21 @@ page_start(['title' => 'Finalizar compra | Café Huasteca', 'description' => 'Da
       </fieldset>
       <fieldset class="panel" style="margin-top:1rem">
         <legend><h2>Método de pago</h2></legend>
+        <p class="small muted" style="margin-top:-.4rem">Pago en línea</p>
         <div class="radios">
-          <label><input type="radio" name="pago" value="transferencia" checked><span>Transferencia bancaria<small>Te enviamos los datos de pago con tu folio. El pedido se prepara al confirmar el pago.</small></span></label>
-          <label><input type="radio" name="pago" value="contra_entrega"><span>Pago contra entrega<small>Solo para "Recoger en Huejutla".</small></span></label>
-          <label class="<?= $gateway ? '' : 'disabled' ?>"><input type="radio" name="pago" value="pasarela" <?= $gateway ? '' : 'disabled' ?>><span>Tarjeta de crédito o débito<small><?= $gateway ? 'Pago seguro con ' . e($gateway) : 'Disponible al configurar la pasarela de pago (Mercado Pago, Stripe o Conekta).' ?></small></span></label>
+          <?php foreach ($pagos as $k => [$n, $d, $ico]): $modo = $online[$k] ?? null; ?>
+          <label class="<?= $modo ? '' : 'disabled' ?>"><input type="radio" name="pago" value="<?= $k ?>" <?= $modo ? '' : 'disabled' ?> <?= $k === $first ? 'checked' : '' ?>>
+            <span class="payico payico--<?= $ico ?>" aria-hidden="true"></span>
+            <span><?= e($n) ?><?php if ($modo === 'simulado'): ?> <em class="tag-demo">simulado</em><?php endif; ?><small><?= $modo ? e($d) : 'Se activa al configurar sus llaves.' ?></small></span></label>
+          <?php endforeach; ?>
         </div>
-        <p class="small muted">No guardamos datos de tarjetas. Los pagos con tarjeta se procesan directamente en la pasarela.</p>
+        <p class="small muted">Otras formas de pago</p>
+        <div class="radios">
+          <label><input type="radio" name="pago" value="transferencia" <?= $first === 'transferencia' ? 'checked' : '' ?>><span class="payico payico--bank" aria-hidden="true"></span><span>Transferencia bancaria<small>Te enviamos los datos de pago con tu folio. El pedido se prepara al confirmar el pago.</small></span></label>
+          <label><input type="radio" name="pago" value="contra_entrega"><span class="payico payico--cash" aria-hidden="true"></span><span>Pago contra entrega<small>Solo para "Recoger en Huejutla".</small></span></label>
+        </div>
+        <p class="small muted">🔒 No guardamos datos de tarjetas ni cuentas bancarias: los pagos en línea se hacen en la página segura de cada proveedor.</p>
+        <?php if (in_array('simulado', $online, true)): ?><p class="notice small">Modo demostración: los pagos marcados como "simulado" no cobran dinero. Se convierten en reales al poner las llaves de cada pasarela en la configuración.</p><?php endif; ?>
       </fieldset>
     </div>
     <aside class="panel panel--sticky" aria-labelledby="sumT">
