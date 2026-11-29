@@ -73,6 +73,7 @@ jobs:
       DB_PASS: ci-${{ github.run_id }}
       DB_ROOT_PASS: ci-root-${{ github.run_id }}
       SITE_URL: http://localhost:8080
+      METRICS_TOKEN: ci-metrics-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
