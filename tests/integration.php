@@ -211,7 +211,7 @@ $usosDesp = array_values(array_filter($a->api('GET', 'admin.php?r=cupones')['jso
 check('Cancelar libera el uso del cupón', $usosAntes !== null && (int)$usosDesp === (int)$usosAntes - 1);
 $back = array_values(array_filter($c->api('GET', 'productos.php')['json'], fn($x) => $x['slug'] === 'mezcla-huasteca'))[0];
 check('Existencias restauradas', $back['presentaciones'][0]['disponible'] === true);
-check('Métricas Prometheus', str_contains($a->req('GET', '/metrics')['body'], 'cafe_db_up 1'));
+check('Métricas Prometheus', str_contains($a->req('GET', '/metrics?token=' . urlencode((string)getenv('METRICS_TOKEN')))['body'], 'cafe_db_up 1'));
 
 if (str_contains($BASE, 'localhost') || str_contains($BASE, '127.0.0.1')) {
     clearstatcache();
