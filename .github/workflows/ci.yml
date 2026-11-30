@@ -140,3 +140,41 @@ jobs:
       - name: Verificación posterior
         env: { URL: "${{ vars.PUBLIC_URL }}" }
         run: if [ -n "$URL" ]; then curl -fsS "$URL/health"; fi
+
+  # 8. Despliegue continuo por FTP (hosting gratuito sin SSH, ej. InfinityFree). Solo corre en main
+  #    y solo si existen los secretos FTP_HOST, FTP_USER y FTP_PASS (Settings > Secrets and variables > Actions).
+  deploy-ftp:
+    name: Desplegar por FTP
+    needs: [integration, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Subir archivos por FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+          FTP_DIR: ${{ vars.FTP_DIR }}
+        run: |
+          if [ -z "$FTP_HOST" ]; then echo "::notice::FTP no configurado (FTP_HOST). Despliegue omitido."; exit 0; fi
+          FTP_DIR="${FTP_DIR:-/htdocs}"
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          cat > "$RUNNER_TEMP/deploy.lftp" <<LFTP
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate no
+          set net:max-retries 5
+          set net:reconnect-interval-base 5
+          set net:timeout 30
+          set net:connection-limit 2
+          set cmd:fail-exit yes
+          mirror -R --parallel=2 --verbose -x '^(\.git|\.github|tests|documentacion|docs|logs|respaldos|node_modules|observability|dist|database|scripts)/' -x '^(README\.md|CONTRIBUTING\.md|Dockerfile|docker-compose\.yml|\.dockerignore|\.env.*|\.gitignore|\.gitattributes|\.pre-commit-config\.yaml|tools/check-seo\.js|config/config\.local\.php)$' ./ "$FTP_DIR"
+          bye
+          LFTP
+          lftp -u "$FTP_USER,$FTP_PASS" -e "source $RUNNER_TEMP/deploy.lftp" "$FTP_HOST"
+      - name: Verificación posterior (informativa)
+        env: { URL: "${{ vars.PUBLIC_URL }}" }
+        run: |
+          if [ -n "$URL" ]; then curl -fsS --max-time 30 "$URL/health?i=1" || echo "::warning::No se pudo verificar /health desde GitHub (el hosting gratuito puede bloquear robots)."; fi
