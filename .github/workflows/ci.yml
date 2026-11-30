@@ -170,7 +170,7 @@ jobs:
           set net:timeout 30
           set net:connection-limit 2
           set cmd:fail-exit yes
-          mirror -R --parallel=2 --verbose -x '^(\.git|\.github|tests|documentacion|docs|logs|respaldos|node_modules|observability|dist|database|scripts)/' -x '^(README\.md|CONTRIBUTING\.md|Dockerfile|docker-compose\.yml|\.dockerignore|\.env.*|\.gitignore|\.gitattributes|\.pre-commit-config\.yaml|tools/check-seo\.js|config/config\.local\.php)$' ./ "$FTP_DIR"
+          mirror -R --no-perms --parallel=2 --verbose -x '^(\.git|\.github|tests|documentacion|docs|logs|respaldos|node_modules|observability|dist|database|scripts)/' -x '^(README\.md|CONTRIBUTING\.md|Dockerfile|docker-compose\.yml|\.dockerignore|\.env.*|\.gitignore|\.gitattributes|\.pre-commit-config\.yaml|tools/check-seo\.js|config/config\.local\.php)$' ./ "$FTP_DIR"
           bye
           LFTP
           lftp -u "$FTP_USER,$FTP_PASS" -e "source $RUNNER_TEMP/deploy.lftp" "$FTP_HOST"
