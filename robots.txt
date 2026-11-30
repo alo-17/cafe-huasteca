@@ -16,4 +16,4 @@ Disallow: /metrics
 Disallow: /*?q=
 
 # Cambia el dominio por el definitivo al publicar (también SITE_URL en config)
-Sitemap: https://www.cafehuasteca.mx/sitemap.xml
+Sitemap: https://cafe-huasteca.infinityfreeapp.com/sitemap.xml
